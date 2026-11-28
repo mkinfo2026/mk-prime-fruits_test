@@ -8,9 +8,10 @@ from datetime import datetime, timezone, timedelta
 import pandas as pd
 import yfinance as yf
 
-# 特定のファイル名を指定したい場合は "data_j.xlsx" のように書き換えてください。
-# None の場合はリポジトリ直下の .xlsx（なければ .xmlx）ファイルを自動で探します。
+# None の場合はリポジトリ直下の .xlsx（なければ .xmlx）ファイルを自動で探します
 EXCEL_FILE = None
+DATA_VERSION = "1.0.0"
+MAX_STOCKS = 100
 CHUNK_SIZE = 20
 
 
@@ -110,7 +111,7 @@ def load_prime_stocks_from_excel(excel_path: str) -> list[dict]:
     deduped = {}
     for s in stocks:
         deduped[s["code"]] = s
-    return list(deduped.values())
+    return list(deduped.values())[:MAX_STOCKS]
 
 
 def download_chunk(tickers: list[str], retries: int = 2):
@@ -181,9 +182,9 @@ def main():
         print("[ERROR] .xlsx / .xmlx file not found in repository root.")
         return
 
-    print(f"[TEST] Loading Prime stocks from Excel: {excel_path}")
+    print(f"[TEST] Loading up to {MAX_STOCKS} Prime stocks from Excel: {excel_path}")
     stocks = load_prime_stocks_from_excel(excel_path)
-    print(f"[TEST] Extracted {len(stocks)} Prime stocks.")
+    print(f"[TEST] Target Prime stocks: {len(stocks)} (max {MAX_STOCKS})")
 
     if not stocks:
         print("[ERROR] 0 Prime stocks extracted. Please check column names.")
@@ -219,14 +220,19 @@ def main():
         time.sleep(0.3)
 
     jst = timezone(timedelta(hours=9))
-    updated_at = datetime.now(jst).strftime("%Y-%m-%d %H:%M JST")
+    now_jst = datetime.now(jst)
+    data_date = now_jst.strftime("%Y-%m-%d")
+    updated_at = now_jst.strftime("%Y-%m-%d %H:%M JST")
     elapsed = round(time.time() - start_ts, 1)
 
     payload = {
+        "version": DATA_VERSION,
+        "data_date": data_date,
         "updated_at": updated_at,
-        "mode": "excel_prime_test",
+        "mode": "prime_100_test",
         "source_file": excel_path,
-        "extracted_count": len(stocks),
+        "max_stocks": MAX_STOCKS,
+        "target_count": len(stocks),
         "count": len(results),
         "skipped_count": len(skipped),
         "elapsed_sec": elapsed,
@@ -237,7 +243,7 @@ def main():
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
 
-    print(f"Saved {out_path}: {len(results)}/{len(stocks)} stocks in {elapsed}s ({updated_at})")
+    print(f"Saved {out_path} [v{DATA_VERSION} / {updated_at}]: {len(results)}/{len(stocks)} stocks in {elapsed}s")
     if skipped:
         print("Skipped:", skipped)
 
