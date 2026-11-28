@@ -7,7 +7,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-JPX_XLS_URL = "https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xls"
+JPX_XLS_URL = "https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xlsx"
 CHUNK_SIZE = 50  # 一度にダウンロードする銘柄数（大きすぎる一括取得を避けるための分割単位）
 
 
