@@ -4,13 +4,13 @@ import math
 import os
 import tempfile
 import time
-import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
+import pandas as pd
 import yfinance as yf
 
-# 特定のXMLファイル名を指定したい場合は "example.xml" のように書き換えてください。
-# None の場合はリポジトリ直下の最初の .xml ファイルを自動で読み込みます。
-XML_FILE = None
+# 特定のファイル名を指定したい場合は "data_j.xlsx" のように書き換えてください。
+# None の場合はリポジトリ直下の .xlsx（なければ .xmlx）ファイルを自動で探します。
+EXCEL_FILE = None
 CHUNK_SIZE = 20
 
 
@@ -30,88 +30,85 @@ def configure_yf_cache() -> None:
         pass
 
 
-def resolve_xml_path() -> str | None:
-    if XML_FILE:
-        return XML_FILE if os.path.exists(XML_FILE) else None
-    xml_files = sorted(glob.glob("*.xml"))
-    return xml_files[0] if xml_files else None
+def resolve_excel_path() -> str | None:
+    if EXCEL_FILE:
+        return EXCEL_FILE if os.path.exists(EXCEL_FILE) else None
+
+    xlsx_files = sorted(glob.glob("*.xlsx"))
+    if xlsx_files:
+        return xlsx_files[0]
+
+    xmlx_files = sorted(glob.glob("*.xmlx"))
+    if xmlx_files:
+        return xmlx_files[0]
+
+    return None
 
 
-def normalize_tag(tag: str) -> str:
-    # 名前空間 {http://...}tag や大文字小文字を正規化
-    if "}" in tag:
-        tag = tag.split("}", 1)[1]
-    return tag.strip().lower()
+def find_col(columns, candidates: list[str], fallback_idx: int | None = None) -> str | None:
+    normalized = {str(c).strip().replace(" ", ""): c for c in columns}
+    for cand in candidates:
+        nc = cand.strip().replace(" ", "")
+        if nc in normalized:
+            return normalized[nc]
+    for c in columns:
+        sc = str(c).strip()
+        for cand in candidates:
+            if cand in sc:
+                return c
+    if fallback_idx is not None and 0 <= fallback_idx < len(columns):
+        return columns[fallback_idx]
+    return None
 
 
-def extract_fields_from_element(elem: ET.Element) -> dict[str, str]:
-    fields: dict[str, str] = {}
+def load_prime_stocks_from_excel(excel_path: str) -> list[dict]:
+    df = pd.read_excel(excel_path, engine="openpyxl")
 
-    # 属性から取得
-    for k, v in elem.attrib.items():
-        nk = normalize_tag(k)
-        if v and v.strip():
-            fields[nk] = v.strip()
+    code_col = find_col(df.columns, ["コード", "銘柄コード", "code", "ticker"], fallback_idx=1)
+    name_col = find_col(df.columns, ["銘柄名", "名称", "name"], fallback_idx=2)
+    market_col = find_col(df.columns, ["市場・商品区分", "市場区分", "市場", "商品区分", "market"], fallback_idx=None)
+    sector_col = find_col(df.columns, ["33業種区分", "業種区分", "業種", "sector"], fallback_idx=None)
 
-    # 子要素テキストから取得
-    for child in elem:
-        nk = normalize_tag(child.tag)
-        text = "".join(child.itertext()).strip()
-        if text:
-            fields[nk] = text
+    if code_col is None:
+        return []
 
-    return fields
+    target_df = df
+    if market_col is not None:
+        prime_mask = df[market_col].astype(str).str.contains("プライム", case=False, na=False)
+        target_df = df[prime_mask]
 
-
-def pick_first_value(fields: dict[str, str], keys: list[str]) -> str:
-    for k in keys:
-        if k in fields and fields[k]:
-            return fields[k]
-    return ""
-
-
-def load_prime_stocks_from_xml(xml_path: str) -> list[dict]:
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
-
-    code_keys = ["code", "stock_code", "ticker", "symbol", "銘柄コード", "コード"]
-    name_keys = ["name", "stock_name", "title", "銘柄名", "名称"]
-    market_keys = ["market", "market_name", "section", "category", "市場", "市場区分", "市場・商品区分", "商品区分"]
-    sector_keys = ["sector", "sector_name", "industry", "33業種区分", "業種", "業種区分"]
-
-    candidates = []
-    for elem in root.iter():
-        fields = extract_fields_from_element(elem)
-        raw_code = pick_first_value(fields, code_keys)
-        if not raw_code:
+    stocks = []
+    for _, row in target_df.iterrows():
+        raw_code_val = row[code_col]
+        if pd.isna(raw_code_val):
             continue
 
-        code = raw_code.replace(".T", "").strip()
-        if code.endswith(".0"):
-            code = code[:-2]
+        raw_code = str(raw_code_val).strip()
+        if raw_code.endswith(".0"):
+            raw_code = raw_code[:-2]
 
-        # 証券コード（4桁英数字など）として妥当か簡易チェック
-        if not code or len(code) > 6 or not code.isalnum():
+        if not raw_code or raw_code.lower() == "nan" or len(raw_code) > 6 or not raw_code.isalnum():
             continue
 
-        market = pick_first_value(fields, market_keys)
-        # 市場情報がある場合は「プライム」を含むものに絞る
-        if market and "プライム" not in market and "prime" not in market.lower():
-            continue
+        name_val = row[name_col] if (name_col is not None and pd.notna(row[name_col])) else raw_code
+        name = str(name_val).strip() or raw_code
 
-        name = pick_first_value(fields, name_keys) or code
-        sector = pick_first_value(fields, sector_keys) or (market if market else "その他")
+        if sector_col is not None and pd.notna(row[sector_col]):
+            sector = str(row[sector_col]).strip()
+        elif market_col is not None and pd.notna(row[market_col]):
+            sector = str(row[market_col]).strip()
+        else:
+            sector = "その他"
 
-        candidates.append({
-            "code": code,
+        stocks.append({
+            "code": raw_code,
             "name": name,
             "short": name[:6],
             "sector": sector,
         })
 
-    # コード重複を除去
     deduped = {}
-    for s in candidates:
+    for s in stocks:
         deduped[s["code"]] = s
     return list(deduped.values())
 
@@ -179,17 +176,17 @@ def main():
     start_ts = time.time()
     configure_yf_cache()
 
-    xml_path = resolve_xml_path()
-    if not xml_path:
-        print("[ERROR] XML file not found in repository root.")
+    excel_path = resolve_excel_path()
+    if not excel_path:
+        print("[ERROR] .xlsx / .xmlx file not found in repository root.")
         return
 
-    print(f"[TEST] Loading Prime stocks from XML: {xml_path}")
-    stocks = load_prime_stocks_from_xml(xml_path)
-    print(f"[TEST] Extracted {len(stocks)} Prime stocks from XML.")
+    print(f"[TEST] Loading Prime stocks from Excel: {excel_path}")
+    stocks = load_prime_stocks_from_excel(excel_path)
+    print(f"[TEST] Extracted {len(stocks)} Prime stocks.")
 
     if not stocks:
-        print("[ERROR] 0 Prime stocks extracted. Please check XML tag names.")
+        print("[ERROR] 0 Prime stocks extracted. Please check column names.")
         return
 
     results = []
@@ -227,8 +224,8 @@ def main():
 
     payload = {
         "updated_at": updated_at,
-        "mode": "xml_prime_test",
-        "source_xml": xml_path,
+        "mode": "excel_prime_test",
+        "source_file": excel_path,
         "extracted_count": len(stocks),
         "count": len(results),
         "skipped_count": len(skipped),
