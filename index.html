@@ -1,2190 +1,240 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<title>フルーツ経済</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --header-h: 46px;
-    --axis-w: 44px;
-    --text-main: #2d3748;
-    --text-sub: #64748b;
-    --glass-card: rgba(255, 255, 255, 0.74);
-    --glass-border: rgba(255, 255, 255, 0.92);
-    --soft-shadow: 0 8px 24px rgba(100, 116, 139, 0.11);
-    --accent-peach: linear-gradient(135deg, #ff9ebb 0%, #ffb88c 100%);
-    --accent-mint: linear-gradient(135deg, #74e0b8 0%, #6cc6f0 100%);
-    --accent-violet: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100dvh;
-    overflow: hidden;
-    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", -apple-system, BlinkMacSystemFont, sans-serif;
-    color: var(--text-main);
-    background: #eef4f8;
-    display: flex;
-    justify-content: center;
-    user-select: none;
-  }
-
-  .app-shell {
-    width: 100%;
-    max-width: 480px;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 12% 10%, rgba(255, 214, 224, 0.85) 0%, transparent 45%),
-      radial-gradient(circle at 88% 14%, rgba(199, 240, 255, 0.85) 0%, transparent 48%),
-      radial-gradient(circle at 20% 82%, rgba(209, 250, 229, 0.78) 0%, transparent 50%),
-      radial-gradient(circle at 86% 86%, rgba(224, 231, 255, 0.85) 0%, transparent 48%),
-      linear-gradient(180deg, #fff7f3 0%, #f7fcfb 52%, #f1f7ff 100%);
-    box-shadow: 0 0 42px rgba(100, 116, 139, 0.18);
-  }
-
-  /* ヘッダー */
-  header {
-    height: var(--header-h);
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.68);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.85);
-    z-index: 20;
-    flex-shrink: 0;
-  }
-  .brand { display: flex; flex-direction: column; gap: 0px; min-width: 0; }
-  .brand-row { display: flex; align-items: center; gap: 6px; }
-  .brand-title {
-    font-weight: 800; font-size: 15.5px; white-space: nowrap;
-    letter-spacing: 0.01em;
-    background: linear-gradient(135deg, #ff758f 0%, #f59e0b 52%, #34b38a 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .today-txt { font-size: 9px; font-weight: 700; color: #7c8ba1; white-space: nowrap; }
-  .date-pill {
-    font-size: 9px; font-weight: 800;
-    padding: 2px 7px; border-radius: 999px;
-    background: rgba(209, 250, 229, 0.9); color: #0f766e;
-    border: 1px solid rgba(167, 243, 208, 0.9);
-    white-space: nowrap;
-  }
-  .date-pill.demo { background: rgba(254, 243, 199, 0.92); color: #b45309; border-color: #fde68a; }
-
-  .btn {
-    border: 1px solid rgba(255,255,255,0.9); border-radius: 999px;
-    padding: 6px 10px; font-size: 11px; font-weight: 800;
-    font-family: inherit;
-    cursor: pointer; transition: transform .12s, box-shadow .15s;
-    background: rgba(255,255,255,0.88); color: var(--text-main);
-    box-shadow: 0 3px 10px rgba(100,116,139,0.1);
-  }
-  .btn:active { transform: scale(0.95); }
-  .btn.primary {
-    background: var(--accent-peach);
-    color: #fff;
-    border: none;
-    box-shadow: 0 4px 12px rgba(255, 142, 168, 0.32);
-    flex-shrink: 0;
-  }
-
-  /* 市場タブ */
-  .market-bar {
-    display: flex;
-    gap: 5px;
-    padding: 6px 10px 3px;
-    z-index: 16;
-    flex-shrink: 0;
-  }
-  .market-btn {
-    flex: 1;
-    border: 1px solid rgba(255,255,255,0.88);
-    border-radius: 999px;
-    padding: 5px 4px; font-size: 10.5px; font-weight: 800;
-    font-family: inherit;
-    background: rgba(255, 255, 255, 0.68);
-    backdrop-filter: blur(8px);
-    color: #526075;
-    cursor: pointer; white-space: nowrap; transition: all .18s;
-    box-shadow: 0 2px 8px rgba(100, 116, 139, 0.07);
-  }
-  .market-btn.active {
-    background: linear-gradient(135deg, #ffd1dc 0%, #c8f5e5 100%);
-    color: #1f2937;
-    border-color: #ffffff;
-    box-shadow: 0 4px 12px rgba(116, 224, 184, 0.28);
-  }
-  .market-btn[data-market="portfolio"].active {
-    background: linear-gradient(135deg, #e9d5ff 0%, #fbcfe8 100%);
-    color: #581c87;
-  }
-
-  /* 期間切替タブ */
-  .period-bar {
-    display: flex;
-    gap: 5px;
-    padding: 3px 18px 4px;
-    z-index: 15;
-    flex-shrink: 0;
-  }
-  .period-btn {
-    flex: 1;
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 999px;
-    padding: 4px 0; font-size: 10.5px; font-weight: 800;
-    font-family: inherit;
-    background: rgba(255,255,255,0.58);
-    color: #64748b;
-    cursor: pointer; transition: all .15s;
-  }
-  .period-btn.active {
-    background: rgba(255, 255, 255, 0.96);
-    color: #e15278;
-    border-color: rgba(255, 175, 195, 0.85);
-    box-shadow: 0 3px 10px rgba(255, 158, 187, 0.22);
-  }
-
-  /* 円形ステージエリア */
-  .stage-wrap {
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px 10px 14px 4px;
-    overflow: visible;
-  }
-
-  .count-pill, .range-pill {
-    position: absolute; top: 3px; z-index: 10;
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.92);
-    border-radius: 999px; padding: 2px 8px;
-    font-size: 9.5px; font-weight: 700; color: #526075;
-    box-shadow: 0 2px 8px rgba(100,116,139,0.06);
-    pointer-events: none;
-  }
-  .range-pill { left: 10px; }
-  .count-pill { right: 10px; }
-
-  .empty-portfolio {
-    position: absolute; inset: 0; display: none;
-    flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; z-index: 15; padding: 20px;
-  }
-  .empty-portfolio.show { display: flex; }
-  .empty-card {
-    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
-    border: 1.5px solid #fff; border-radius: 20px; padding: 18px 20px;
-    box-shadow: 0 10px 28px rgba(100,116,139,0.16); max-width: 260px;
-  }
-
-  .circle-layout {
-    display: flex; align-items: center; justify-content: center;
-    width: 100%; height: 100%; overflow: visible;
-  }
-
-  .axis-col { width: var(--axis-w); position: relative; flex-shrink: 0; pointer-events: none; }
-  .axis-tick {
-    position: absolute; right: 7px; transform: translateY(-50%);
-    text-align: right; font-size: 10px; font-weight: 800; line-height: 1.05;
-    color: #5b6b82; text-shadow: 0 1px 4px rgba(255,255,255,0.95);
-    white-space: nowrap;
-  }
-  .axis-tick.sh { color: #e04f6f; font-size: 11px; }
-  .axis-tick.sl { color: #3b76c4; font-size: 11px; }
-  .axis-tick.zero { font-size: 11px; color: #334155; }
-
-  .arena-wrap { position: relative; flex-shrink: 0; overflow: visible; }
-
-  .arena-bg {
-    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
-    background: radial-gradient(circle at 34% 26%,
-      rgba(255, 255, 255, 0.82) 0%,
-      rgba(222, 249, 232, 0.44) 55%,
-      rgba(195, 238, 224, 0.36) 100%);
-    border: 3px solid rgba(255, 255, 255, 0.94);
-    box-shadow:
-      0 0 0 1.5px rgba(132, 214, 178, 0.35),
-      inset 0 6px 20px rgba(255, 255, 255, 0.85),
-      inset 0 -8px 20px rgba(147, 197, 253, 0.18),
-      0 14px 32px rgba(100, 116, 139, 0.14);
-    pointer-events: none; z-index: 1;
-  }
-  .watermelon-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-  .grid-line {
-    position: absolute; left: 0; right: 0;
-    border-top: 1px dashed rgba(100, 116, 139, 0.16); pointer-events: none; z-index: 2;
-  }
-  .grid-line.zero { border-top: 1.5px solid rgba(100, 116, 139, 0.28); }
-
-  canvas#stage { position: absolute; display: block; touch-action: none; z-index: 4; }
-
-  /* ベンチマーク／マイ株平均パネル */
-  .bench-panel {
-    margin: 0 12px 6px; padding: 7px 11px 6px;
-    background: var(--glass-card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1.5px solid var(--glass-border); border-radius: 18px;
-    box-shadow: var(--soft-shadow); flex-shrink: 0; z-index: 12;
-  }
-  .nk-head {
-    display: flex; align-items: baseline; justify-content: space-between;
-    margin-bottom: 4px; gap: 6px;
-  }
-  .nk-title {
-    font-size: 10px; font-weight: 800; color: #526075;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .nk-val { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-  .nk-val.up { color: #e04f6f; }
-  .nk-val.down { color: #3b76c4; }
-
-  .nk-stats {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-    margin-bottom: 4px; padding: 3px 7px;
-    background: rgba(255, 255, 255, 0.68);
-    border: 1px solid rgba(226, 232, 240, 0.65); border-radius: 10px;
-  }
-  .nk-stat-item { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
-  .nk-stat-lbl { font-size: 8px; font-weight: 700; color: #7c8ba1; }
-  .nk-stat-num { font-size: 10px; font-weight: 800; color: #334155; font-variant-numeric: tabular-nums; }
-  .nk-stat-num.hi { color: #e04f6f; }
-  .nk-stat-num.lo { color: #3b76c4; }
-
-  .nk-chart-wrap { width: 100%; height: 52px; position: relative; }
-  canvas#benchChart { width: 100%; height: 100%; display: block; }
-
-  /* 下部タイムライン・ドック */
-  .timeline-dock {
-    margin: 0 12px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1.5px solid rgba(255, 255, 255, 0.94); border-radius: 20px;
-    padding: 7px 12px 6px; z-index: 20; flex-shrink: 0; box-shadow: var(--soft-shadow);
-  }
-  .tl-top {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 4px; gap: 6px;
-  }
-  .tl-datetime { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .tl-date-row { display: flex; align-items: center; gap: 5px; }
-  .tl-date {
-    font-size: 9.5px; font-weight: 700; color: #64748b;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis; max-width: 165px;
-  }
-  .tl-clock {
-    font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em; color: #1e293b; line-height: 1.08;
-  }
-  .tl-session {
-    font-size: 8.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
-  }
-  .tl-session.am { background: #ffe4d6; color: #c25930; }
-  .tl-session.pm { background: #dbeeff; color: #2b6cb0; }
-  .tl-session.period { background: #ede9fe; color: #6d28d9; }
-
-  .tl-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-  .icon-btn {
-    border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 999px;
-    height: 30px; min-width: 30px; padding: 0 8px;
-    font-size: 11px; font-weight: 800; font-family: inherit;
-    background: rgba(255, 255, 255, 0.92); color: #334155;
-    box-shadow: 0 2px 6px rgba(100,116,139,0.08);
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-  }
-  .icon-btn:active { transform: scale(0.93); }
-  .icon-btn.tf { background: #eef6ff; color: #3b76c4; border-color: #cde3ff; min-width: 46px; }
-  .icon-btn.play {
-    background: var(--accent-mint); color: #ffffff; border: none; min-width: 64px;
-    box-shadow: 0 4px 12px rgba(108, 198, 240, 0.36);
-  }
-  .icon-btn.play.paused {
-    background: var(--accent-peach); box-shadow: 0 4px 12px rgba(255, 158, 187, 0.34);
-  }
-
-  input[type="range"]#tlSlider {
-    -webkit-appearance: none; appearance: none;
-    width: 100%; height: 7px; border-radius: 999px;
-    background: linear-gradient(90deg, #ffbdd0 0%, #a5ebd2 50%, #9cd4ff 100%);
-    outline: none; margin: 2px 0;
-  }
-  input[type="range"]#tlSlider::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none;
-    width: 21px; height: 21px; border-radius: 50%;
-    background: #fff; border: 3px solid #6cc6f0;
-    box-shadow: 0 2px 8px rgba(100,116,139,0.24); cursor: pointer;
-  }
-  .tl-marks {
-    display: flex; justify-content: space-between;
-    font-size: 9px; font-weight: 700; color: #7c8ba1; margin-top: 1px;
-  }
-  .credit-line {
-    text-align: right; font-size: 8.5px; color: #94a3b8; font-weight: 700; margin-top: 2px;
-  }
-
-  /* ボトムシートモーダル */
-  .modal-backdrop {
-    position: fixed; inset: 0;
-    background: rgba(51, 65, 85, 0.35); backdrop-filter: blur(6px);
-    display: none; align-items: flex-end; justify-content: center; z-index: 50;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    width: 100%; max-width: 480px; max-height: 88dvh;
-    background: rgba(255, 255, 255, 0.97); border-radius: 26px 26px 0 0;
-    display: flex; flex-direction: column; overflow: hidden;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    box-shadow: 0 -10px 36px rgba(100, 116, 139, 0.22);
-  }
-  .modal-header {
-    padding: 13px 16px; border-bottom: 1px solid #f1f5f9;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .modal-title { font-size: 14.5px; font-weight: 800; color: #1e293b; }
-  .close-btn {
-    border: none; background: #f1f5f9; width: 32px; height: 32px;
-    border-radius: 50%; font-size: 16px; font-weight: 800; color: #64748b;
-    cursor: pointer; flex-shrink: 0;
-  }
-  .modal-body { padding: 12px 16px; overflow-y: auto; flex: 1; }
-  .modal-footer {
-    padding: 12px 16px; border-top: 1px solid #f1f5f9;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-
-  .mode-switch {
-    display: flex; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 999px; margin-bottom: 10px;
-  }
-  .mode-tab {
-    flex: 1; border: none; border-radius: 999px; padding: 7px 6px;
-    font-size: 11.5px; font-weight: 800; font-family: inherit;
-    background: transparent; color: #64748b; cursor: pointer; transition: all .15s;
-  }
-  .mode-tab.active { background: #fff; color: #1e293b; box-shadow: 0 2px 8px rgba(100,116,139,0.12); }
-  .mode-tab.active.pf { background: var(--accent-violet); color: #fff; }
-
-  .limit-box {
-    background: #f8fbff; border-radius: 16px; padding: 10px 12px; margin-bottom: 10px;
-    border: 1px solid #e2ecf5;
-  }
-  .limit-label { font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; }
-  .limit-sub { font-size: 10px; color: #7c8ba1; margin-top: 5px; }
-  .limit-btns { display: flex; gap: 6px; }
-  .limit-btn {
-    flex: 1; border: 1.5px solid #e2e8f0; background: #fff; color: #475569;
-    border-radius: 999px; padding: 6px 0; font-size: 12px; font-weight: 800;
-    font-family: inherit; cursor: pointer;
-  }
-  .limit-btn.active { border-color: transparent; background: var(--accent-peach); color: #fff; }
-
-  .picker-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .search-input {
-    width: 100%; padding: 9px 14px; border-radius: 999px;
-    border: 1.5px solid #e2e8f0; font-size: 13.5px; font-family: inherit; outline: none;
-  }
-  .search-input:focus { border-color: #ff9ebb; }
-  .sector-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 6px; }
-  .tab-btn {
-    border: none; background: #f1f5f9; color: #475569; flex-shrink: 0;
-    padding: 5px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-    font-family: inherit; cursor: pointer;
-  }
-  .tab-btn.active { background: #334155; color: #fff; }
-  .tab-btn.sub-active { background: #0f766e; color: #fff; }
-
-  .stock-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .stock-item { border: 1.5px solid #e8eef5; border-radius: 14px; padding: 8px 10px; cursor: pointer; background: #fff; }
-  .stock-item.selected { border-color: #ff9ebb; background: #fff5f8; }
-  .stock-item.pf-selected { border-color: #c084fc; background: #faf5ff; }
-  .stock-item-top { display: flex; justify-content: space-between; font-size: 9.5px; color: #7c8ba1; font-weight: 700; gap: 4px; }
-  .stock-item-name { font-size: 12.5px; font-weight: 800; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stock-item-price { font-size: 11px; font-weight: 800; }
-  .up-txt { color: #e04f6f; }
-  .down-txt { color: #3b76c4; }
-
-  .detail-hero {
-    display: flex; align-items: center; justify-content: space-between;
-    background: #f8fbff; border: 1px solid #e8f0f8; border-radius: 16px; padding: 14px; margin-bottom: 12px;
-  }
-  .detail-price { font-size: 24px; font-weight: 800; }
-  .detail-chg { font-size: 17px; font-weight: 800; }
-  .evo-bar-wrap { margin: 12px 0; }
-  .evo-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
-  .evo-bar { height: 12px; background: #e8eef5; border-radius: 999px; overflow: hidden; }
-  .evo-fill { height: 100%; background: var(--accent-peach); border-radius: 999px; }
-  .evo-fill.down { background: var(--accent-mint); }
-  .detail-actions { display: flex; flex-direction: column; gap: 8px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【テスト】東証プライム（最大100銘柄）</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #f4f7f5;
+      color: #1f2937;
+    }
+    header {
+      background: #14532d;
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .badge {
+      background: #22c55e;
+      color: #052e16;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .meta-bar {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 10px 16px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .meta-info span {
+      margin-right: 14px;
+    }
+    .ver-tag {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    button {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #15803d; }
+    .container {
+      max-width: 1120px;
+      margin: 14px auto 32px;
+      padding: 0 16px;
+    }
+    .status-msg {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #fef9c3;
+      color: #713f12;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .fruit { font-size: 18px; }
+    .name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+    .price {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .chg-up { color: #dc2626; font-size: 13px; font-weight: 700; }
+    .chg-down { color: #2563eb; font-size: 13px; font-weight: 700; }
+    .chg-flat { color: #4b5563; font-size: 13px; font-weight: 700; }
+  </style>
 </head>
 <body>
-
-<div class="app-shell">
   <header>
-    <div class="brand">
-      <div class="brand-row">
-        <span class="brand-title">🍉 フルーツ経済</span>
-        <span id="datePill" class="date-pill">読込中...</span>
-      </div>
-      <span id="todayTxt" class="today-txt">今日: ----/--/--</span>
-    </div>
-    <button id="btnSettings" class="btn primary">⚙️ セッティング</button>
+    <h1>テスト表示：東証プライム専用（最大100銘柄）</h1>
+    <div class="badge">TEST MODE / PRIME ONLY</div>
   </header>
 
-  <div class="market-bar" id="marketBar">
-    <button class="market-btn active" data-market="jp_all">日本株</button>
-    <button class="market-btn" data-market="sp500">S&P500</button>
-    <button class="market-btn" data-market="acwi">オルカン</button>
-    <button class="market-btn" data-market="portfolio">💼 マイ株 <span id="pfBadge">0</span></button>
+  <div class="meta-bar">
+    <div class="meta-info">
+      <span id="versionBadge" class="ver-tag">バージョン: -</span>
+      <strong id="updatedAt">更新日・時刻: 読み込み中...</strong>
+      <span id="countInfo">表示件数: - / 最大100銘柄</span>
+      <span id="sourceInfo">ソース: ./test_jp_prime.json</span>
+    </div>
+    <button type="button" id="reloadBtn">再読み込み</button>
   </div>
 
-  <div class="period-bar" id="periodBar">
-    <button class="period-btn active" data-period="1d">1日</button>
-    <button class="period-btn" data-period="1w">1週間</button>
-    <button class="period-btn" data-period="6m">半年</button>
-    <button class="period-btn" data-period="ytd">年初来</button>
+  <div class="container">
+    <div id="statusMsg" class="status-msg" style="display:none;"></div>
+    <div id="stockGrid" class="grid"></div>
   </div>
 
-  <div class="stage-wrap" id="stageWrap">
-    <div id="rangePill" class="range-pill">期間: ---</div>
-    <div id="countPill" class="count-pill">表示: 100銘柄</div>
-
-    <div id="emptyPortfolio" class="empty-portfolio">
-      <div class="empty-card">
-        <div style="font-size:26px;margin-bottom:6px;">💼</div>
-        <div style="font-size:13.5px;font-weight:800;margin-bottom:6px;">マイ株が未登録です</div>
-        <div style="font-size:11px;color:#64748b;margin-bottom:12px;line-height:1.45;">
-          日本株・S&P500・オルカンから<br>好きな銘柄を登録して保存できます
-        </div>
-        <button id="btnOpenPfSetup" class="btn primary" style="width:100%;padding:9px;">⚙️ 銘柄を登録する</button>
-      </div>
-    </div>
-
-    <div class="circle-layout">
-      <div class="axis-col" id="axisCol">
-        <div class="axis-tick sh" id="tickTop" style="top: 6%;">S高</div>
-        <div class="axis-tick" id="tickU2" style="top: 20.7%;">+10%</div>
-        <div class="axis-tick" id="tickU1" style="top: 35.3%;">+5%</div>
-        <div class="axis-tick zero" style="top: 50%;">0%</div>
-        <div class="axis-tick" id="tickD1" style="top: 64.7%;">-5%</div>
-        <div class="axis-tick" id="tickD2" style="top: 79.3%;">-10%</div>
-        <div class="axis-tick sl" id="tickBot" style="top: 94%;">S安</div>
-      </div>
-
-      <div class="arena-wrap" id="arenaWrap">
-        <div class="arena-bg">
-          <svg class="watermelon-svg" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M -10,48 C 35,34 68,26 112,24 C 150,22 178,12 210,4 L 210,22 C 175,32 148,40 112,42 C 70,44 35,54 -10,68 Z"
-                  fill="#43a876" opacity="0.12" />
-            <path d="M -10,104 C 30,86 68,80 114,76 C 152,72 180,62 210,54 L 210,74 C 178,84 150,94 112,98 C 68,102 32,108 -10,126 Z"
-                  fill="#43a876" opacity="0.12" />
-            <path d="M -10,164 C 32,148 70,144 114,138 C 154,132 182,122 210,114 L 210,134 C 180,144 152,154 112,158 C 68,162 32,168 -10,184 Z"
-                  fill="#43a876" opacity="0.11" />
-            <ellipse cx="136" cy="36" rx="15" ry="9" transform="rotate(34 136 36)" fill="#ffffff" opacity="0.72" />
-            <circle cx="157" cy="56" r="5.5" fill="#ffffff" opacity="0.72" />
-          </svg>
-          <div class="grid-line" style="top: 6%;"></div>
-          <div class="grid-line" style="top: 20.7%;"></div>
-          <div class="grid-line" style="top: 35.3%;"></div>
-          <div class="grid-line zero" style="top: 50%;"></div>
-          <div class="grid-line" style="top: 64.7%;"></div>
-          <div class="grid-line" style="top: 79.3%;"></div>
-          <div class="grid-line" style="top: 94%;"></div>
-        </div>
-        <canvas id="stage"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <div class="bench-panel">
-    <div class="nk-head">
-      <span class="nk-title"><span id="benchTitle">日経平均</span>（<span id="nkPeriodLabel">1日</span>）</span>
-      <span id="benchVal" class="nk-val">---</span>
-    </div>
-    <div class="nk-stats">
-      <div class="nk-stat-item">
-        <span id="nkLblBase" class="nk-stat-lbl">基準値</span>
-        <span id="nkBase" class="nk-stat-num">---</span>
-      </div>
-      <div class="nk-stat-item">
-        <span id="nkLblOpen" class="nk-stat-lbl">始値</span>
-        <span id="nkOpen" class="nk-stat-num">---</span>
-      </div>
-      <div class="nk-stat-item">
-        <span class="nk-stat-lbl">高値</span>
-        <span id="nkHigh" class="nk-stat-num hi">---</span>
-      </div>
-      <div class="nk-stat-item">
-        <span class="nk-stat-lbl">安値</span>
-        <span id="nkLow" class="nk-stat-num lo">---</span>
-      </div>
-    </div>
-    <div class="nk-chart-wrap" id="nkChartWrap">
-      <canvas id="benchChart"></canvas>
-    </div>
-  </div>
-
-  <div class="timeline-dock">
-    <div class="tl-top">
-      <div class="tl-datetime">
-        <div class="tl-date-row">
-          <span id="tlDate" class="tl-date">----/--/--</span>
-          <span id="tlSession" class="tl-session am">前場</span>
-        </div>
-        <span id="tlClock" class="tl-clock">09:00</span>
-      </div>
-      <div class="tl-actions">
-        <button id="btnReset" class="icon-btn" title="最初に戻る">⏮</button>
-        <button id="btnTimeframe" class="icon-btn tf" title="1分刻み/5分足切替">1分足</button>
-        <button id="btnSpeed" class="icon-btn" title="再生速度切替">1x</button>
-        <button id="btnPlay" class="icon-btn play">▶ 再生</button>
-      </div>
-    </div>
-    <input type="range" id="tlSlider" min="0" max="100" step="0.1" value="0" />
-    <div class="tl-marks" id="tlMarks">
-      <span>09:00</span><span>11:30</span><span>12:30</span><span>15:30</span>
-    </div>
-    <div class="credit-line">© 2026 フルーツ経済 / @MKtopix</div>
-  </div>
-</div>
-
-<!-- セッティングモーダル -->
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal">
-    <div class="modal-header">
-      <div id="settingsTitle" class="modal-title">⚙️ セッティング</div>
-      <button class="close-btn" id="closeSettings">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="mode-switch">
-        <button id="modeTabHL" class="mode-tab active">★ ハイライト（最大50）</button>
-        <button id="modeTabPF" class="mode-tab">💼 マイ株登録（最大50）</button>
-      </div>
-
-      <div class="limit-box" id="limitBox">
-        <div class="limit-label">箱に表示するフルーツ総数（上限300銘柄）</div>
-        <div class="limit-btns" id="limitBtns"></div>
-        <div id="limitSubTxt" class="limit-sub"></div>
-      </div>
-
-      <div class="sector-tabs" id="pfMarketTabs" style="display:none;"></div>
-
-      <div class="picker-tools">
-        <input type="text" id="searchInput" class="search-input" placeholder="全銘柄から名前・コードで検索..." />
-        <button class="btn" id="presetRep">代表12</button>
-        <button class="btn" id="presetVol">値動き上位20</button>
-        <button class="btn" id="presetClear">全解除</button>
-      </div>
-
-      <div class="sector-tabs" id="jpMktFilterTabs" style="display:none;"></div>
-      <div class="sector-tabs" id="sectorTabs"></div>
-
-      <div class="stock-grid" id="stockGrid"></div>
-    </div>
-    <div class="modal-footer">
-      <span id="pickerCountTxt" style="font-size:12.5px;font-weight:800;">0 / 50 選択中</span>
-      <button class="btn primary" id="applySettings">保存して反映</button>
-    </div>
-  </div>
-</div>
-
-<!-- 銘柄詳細カード -->
-<div class="modal-backdrop" id="detailModal">
-  <div class="modal">
-    <div class="modal-header">
-      <div>
-        <div id="detailCode" style="font-size:11px;color:#7c8ba1;font-weight:700;"></div>
-        <div id="detailName" class="modal-title"></div>
-      </div>
-      <button class="close-btn" id="closeDetail">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="detail-hero">
-        <div>
-          <div id="detailTimeLabel" style="font-size:11px;color:#7c8ba1;font-weight:700;">現在株価</div>
-          <div id="detailPrice" class="detail-price">¥0</div>
-        </div>
-        <div style="text-align:right;">
-          <div id="detailBaseLabel" style="font-size:11px;color:#7c8ba1;font-weight:700;">基準比</div>
-          <div id="detailChg" class="detail-chg">+0.00%</div>
-        </div>
-      </div>
-      <div class="evo-bar-wrap">
-        <div class="evo-label">
-          <span id="detailStage">🍒 さくらんぼ</span>
-          <span id="detailNext">次の進化</span>
-        </div>
-        <div class="evo-bar">
-          <div id="detailEvoFill" class="evo-fill" style="width:0%;"></div>
-        </div>
-      </div>
-      <div id="detailMeta" style="font-size:12px;color:#526075;margin-bottom:14px;"></div>
-      <div class="detail-actions">
-        <button id="btnTogglePortfolio" class="btn" style="width:100%;padding:11px;"></button>
-        <button id="btnToggleHighlight" class="btn" style="width:100%;padding:10px;"></button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-const DISPLAY_OPTIONS = [50, 100, 200, 300];
-const MAX_HIGHLIGHT = 50;
-const MAX_PORTFOLIO = 50;
-const STAGE_PAD = 36;
-const FONT_ROUND = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif';
-
-const MARKET_CONFIG = {
-  jp_all:    { label: "日本株",   file: "./data/jp_all.json", currency: "¥", bench: "日経平均",        isJP: true,  rep: ["8035","6857","6758","7203","7011","8306","9984","7974","8058","5803","2702","5253"] },
-  sp500:     { label: "S&P500",   file: "./data/sp500.json",  currency: "$", bench: "S&P500",          isJP: false, rep: ["AAPL","MSFT","NVDA","AMZN","META","GOOGL","TSLA","AVGO","LLY","JPM","WMT","NFLX"] },
-  acwi:      { label: "オルカン", file: "./data/acwi.json",   currency: "$", bench: "オルカン(ACWI)",  isJP: false, rep: ["ACWI","VT","VOO","QQQ","EWJ","VGK","VWO","NVDA","AAPL","ASML","TSM","TM"] },
-  portfolio: { label: "マイ株",   file: null,                 currency: "%", bench: "マイ株 平均推移", isJP: true,  rep: [] }
-};
-
-const DEMO_JP_SEEDS = [
-  ["8035","東京エレクトロン","東京エレク","半導体・電機","プライム"],["6857","アドバンテスト","アドバンテスト","半導体・電機","プライム"],
-  ["6758","ソニーグループ","ソニーG","半導体・電機","プライム"],["7203","トヨタ自動車","トヨタ","自動車・機械","プライム"],
-  ["7011","三菱重工業","三菱重工","自動車・機械","プライム"],["8306","三菱UFJフィナンシャルG","三菱UFJ","銀行・金融","プライム"],
-  ["9984","ソフトバンクグループ","ソフトバンクG","IT・通信","プライム"],["7974","任天堂","任天堂","IT・通信","プライム"],
-  ["8058","三菱商事","三菱商事","商社・素材","プライム"],["5803","フジクラ","フジクラ","商社・素材","プライム"],
-  ["2702","日本マクドナルドHD","マクドナルド","医薬・小売・他","スタンダード"],["7564","ワークマン","ワークマン","医薬・小売・他","スタンダード"],
-  ["5253","カバー","カバー","IT・通信","グロース"],["215A","タイミー","タイミー","IT・通信","グロース"],
-  ["9166","GENDA","GENDA","IT・通信","グロース"],["5595","QPS研究所","QPS研","自動車・機械","グロース"]
-];
-
-const PERIOD_CONFIG = {
-  "1d":  { label: "1日",   maxPct: 15, baseLabel: "前日終値比", showLimitBadge: true },
-  "1w":  { label: "1週間", maxPct: 20, baseLabel: "1週間前比",  showLimitBadge: false },
-  "6m":  { label: "半年",  maxPct: 50, baseLabel: "半年前比",   showLimitBadge: false },
-  "ytd": { label: "年初来",maxPct: 50, baseLabel: "年初比",     showLimitBadge: false }
-};
-
-const STAGES = [
-  { ratio: 0.00, name: "さくらんぼ", emoji: "🍒", r: 18, fresh: "#ff6b8b", rotten: "#a88390", stem: "#52b788" },
-  { ratio: 0.05, name: "いちご",     emoji: "🍓", r: 21, fresh: "#ff7582", rotten: "#ac868c", stem: "#52b788" },
-  { ratio: 0.13, name: "ぶどう",     emoji: "🍇", r: 25, fresh: "#b388eb", rotten: "#8d829c", stem: "#52b788" },
-  { ratio: 0.23, name: "みかん",     emoji: "🍊", r: 29, fresh: "#ffad5a", rotten: "#b49b7d", stem: "#52b788" },
-  { ratio: 0.37, name: "りんご",     emoji: "🍎", r: 34, fresh: "#ff7477", rotten: "#a77f80", stem: "#7f5539" },
-  { ratio: 0.53, name: "もも",       emoji: "🍑", r: 39, fresh: "#ffa6c1", rotten: "#b399a3", stem: "#52b788" },
-  { ratio: 0.70, name: "パイナップル",emoji: "🍍", r: 44, fresh: "#ffd966", rotten: "#b0a878", stem: "#40916c" },
-  { ratio: 0.85, name: "メロン",     emoji: "🍈", r: 50, fresh: "#98e8b0", rotten: "#8ca494", stem: "#40916c" },
-  { ratio: 1.00, name: "スイカ",     emoji: "🍉", r: 56, fresh: "#4cc47c", rotten: "#718b7a", stem: "#2d6a4f", stripe: true, isSuika: true }
-];
-
-function getStage(absChg, maxPct) {
-  const norm = absChg / maxPct;
-  let idx = 0;
-  for (let i = 0; i < STAGES.length; i++) if (norm >= STAGES[i].ratio) idx = i;
-  const stage = STAGES[idx], next = STAGES[idx + 1] || null;
-  return { idx, stage, next, minPct: +(stage.ratio * maxPct).toFixed(1), nextPct: next ? +(next.ratio * maxPct).toFixed(1) : null };
-}
-
-function formatDateObj(y, m, d) {
-  const wdays = ["日","月","火","水","木","金","土"];
-  const w = wdays[new Date(y, m - 1, d).getDay()];
-  return {
-    full: `${y}/${String(m).padStart(2,"0")}/${String(d).padStart(2,"0")}(${w})`,
-    short: `${String(m).padStart(2,"0")}/${String(d).padStart(2,"0")}(${w})`,
-    ymd: `${y}/${String(m).padStart(2,"0")}/${String(d).padStart(2,"0")}`
-  };
-}
-function formatTradeDate(dateStr) {
-  if (!dateStr) return { full: "----/--/--", short: "--/--", ymd: "----/--/--" };
-  const parts = dateStr.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(isNaN)) return { full: dateStr, short: dateStr, ymd: dateStr };
-  return formatDateObj(parts[0], parts[1], parts[2]);
-}
-function fmtPrice(val, currency) {
-  if (currency === "$") return `$${Number(val).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
-  if (currency === "%") return `${val >= 0 ? "+" : ""}${Number(val).toFixed(2)}%`;
-  return `¥${Math.round(val).toLocaleString()}`;
-}
-function resolveShortName(m) {
-  const rawShort = String(m.short || "").trim();
-  const rawName = String(m.name || "").trim();
-  const code = String(m.code || "").trim();
-  if (rawShort && rawShort !== code) return rawShort;
-  if (rawName && rawName !== code) {
-    return rawName.replace(/ホールディングス/g, "HD").replace(/グループ/g, "G").replace(/株式会社/g, "").trim().slice(0, 7);
-  }
-  return rawShort || code;
-}
-
-(function initTodayDate() {
-  const now = new Date();
-  const todayFmt = formatDateObj(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  document.getElementById("todayTxt").textContent = `今日: ${todayFmt.full}`;
-})();
-
-// ポートフォリオ永続化（最大50銘柄）
-const PF_KEY = "fruits_econ_portfolio_v1";
-let portfolioList = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(PF_KEY) || "null");
-  if (Array.isArray(saved)) portfolioList = saved.filter(x => x && x.market && x.code).slice(0, MAX_PORTFOLIO);
-} catch {}
-function savePortfolio() {
-  localStorage.setItem(PF_KEY, JSON.stringify(portfolioList));
-  document.getElementById("pfBadge").textContent = portfolioList.length;
-}
-function isInPortfolio(market, code) {
-  return portfolioList.some(x => x.market === market && x.code === code);
-}
-function togglePortfolioItem(market, code) {
-  const idx = portfolioList.findIndex(x => x.market === market && x.code === code);
-  if (idx >= 0) {
-    portfolioList.splice(idx, 1);
-    savePortfolio();
-    return false;
-  } else {
-    if (portfolioList.length >= MAX_PORTFOLIO) { alert(`ポートフォリオは最大${MAX_PORTFOLIO}銘柄まで登録できます。`); return false; }
-    portfolioList.push({ market, code });
-    savePortfolio();
-    return true;
-  }
-}
-document.getElementById("pfBadge").textContent = portfolioList.length;
-
-// 箱の表示上限（最大300）
-const LIMIT_KEY = "fruits_econ_limit_v3";
-let displayLimit = Number(localStorage.getItem(LIMIT_KEY) || "100");
-if (!DISPLAY_OPTIONS.includes(displayLimit)) displayLimit = 100;
-
-// 市場キャッシュ & 状態
-const marketCache = new Map();
-let currentMarket = "jp_all";
-let currentPeriod = "1d";
-let rawDataset = null;
-let allStocks = [];
-const stockMap = new Map();
-let currentSectors = ["すべて"];
-let highlightSet = new Set();
-
-function loadHighlightForMarket(mkt) {
-  if (mkt === "portfolio") return new Set(allStocks.map(s => s.code));
-  try {
-    const saved = JSON.parse(localStorage.getItem(`fruits_econ_hl_${mkt}`) || "null");
-    if (Array.isArray(saved) && saved.length > 0) {
-      const valid = saved.filter(c => stockMap.has(c)).slice(0, MAX_HIGHLIGHT);
-      if (valid.length > 0) return new Set(valid);
-    }
-  } catch {}
-  const rep = MARKET_CONFIG[mkt].rep.filter(c => stockMap.has(c));
-  if (rep.length > 0) return new Set(rep);
-  return new Set(allStocks.slice(0, 12).map(s => s.code));
-}
-function saveHighlightForMarket(mkt, set) {
-  if (mkt === "portfolio") return;
-  localStorage.setItem(`fruits_econ_hl_${mkt}`, JSON.stringify(Array.from(set).slice(0, MAX_HIGHLIGHT)));
-}
-
-let currentTradeDate = { full: "----/--/--", short: "--/--", ymd: "----/--/--" };
-let currentPeriodRange = "";
-let currentTimes = [];
-let timeframeMode = "1m";
-let playProgress = 0;
-let isPlaying = false;
-const SPEEDS = [1, 2, 4];
-let speedIdx = 0;
-
-let benchData = { prev: 39000, prices: [39000], minP: 38500, maxP: 39500, isPctMode: false };
-let bodies = [];
-let detailTargetKey = null;
-
-// レイアウト＆キャンバス
-const stageWrap = document.getElementById("stageWrap");
-const axisCol = document.getElementById("axisCol");
-const arenaWrap = document.getElementById("arenaWrap");
-const canvas = document.getElementById("stage");
-const ctx = canvas.getContext("2d");
-
-const nkWrap = document.getElementById("nkChartWrap");
-const nkCanvas = document.getElementById("benchChart");
-const nkCtx = nkCanvas.getContext("2d");
-
-let arenaSize = 230, nkW = 300, nkH = 52, dpr = 1;
-
-function resizeAll() {
-  const rect = stageWrap.getBoundingClientRect();
-  const availW = rect.width - 56;
-  const availH = rect.height - 32;
-  arenaSize = Math.max(175, Math.floor(Math.min(availW, availH)));
-
-  arenaWrap.style.width = `${arenaSize}px`;
-  arenaWrap.style.height = `${arenaSize}px`;
-  axisCol.style.height = `${arenaSize}px`;
-
-  const fullSize = arenaSize + STAGE_PAD * 2;
-  canvas.style.left = `${-STAGE_PAD}px`;
-  canvas.style.top = `${-STAGE_PAD}px`;
-  canvas.style.width = `${fullSize}px`;
-  canvas.style.height = `${fullSize}px`;
-
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(fullSize * dpr);
-  canvas.height = Math.round(fullSize * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  const nRect = nkWrap.getBoundingClientRect();
-  nkW = Math.max(100, nRect.width);
-  nkH = Math.max(40, nRect.height);
-  nkCanvas.width = Math.round(nkW * dpr);
-  nkCanvas.height = Math.round(nkH * dpr);
-  nkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener("resize", resizeAll);
-resizeAll();
-
-function chgToY(chg, isSuika = false, r = 40) {
-  const maxPct = PERIOD_CONFIG[currentPeriod].maxPct;
-  if (isSuika) return chg >= 0 ? -r * 0.12 : arenaSize + r * 0.12;
-  const clamped = Math.max(-maxPct, Math.min(maxPct, chg));
-  const ratio = (maxPct - clamped) / (maxPct * 2);
-  return arenaSize * 0.06 + ratio * (arenaSize * 0.88);
-}
-
-function updateAxisLabels() {
-  const cfg = PERIOD_CONFIG[currentPeriod];
-  const m = cfg.maxPct;
-  const isJP = currentMarket === "jp_all";
-  if (currentPeriod === "1d") {
-    document.getElementById("tickTop").textContent = isJP ? "S高" : "+15%";
-    document.getElementById("tickU2").textContent = "+10%";
-    document.getElementById("tickU1").textContent = "+5%";
-    document.getElementById("tickD1").textContent = "-5%";
-    document.getElementById("tickD2").textContent = "-10%";
-    document.getElementById("tickBot").textContent = isJP ? "S安" : "-15%";
-  } else {
-    document.getElementById("tickTop").textContent = `+${m}%`;
-    document.getElementById("tickU2").textContent = `+${Math.round(m * 2 / 3)}%`;
-    document.getElementById("tickU1").textContent = `+${Math.round(m / 3)}%`;
-    document.getElementById("tickD1").textContent = `-${Math.round(m / 3)}%`;
-    document.getElementById("tickD2").textContent = `-${Math.round(m * 2 / 3)}%`;
-    document.getElementById("tickBot").textContent = `-${m}%`;
-  }
-  document.getElementById("btnTimeframe").style.display = currentPeriod === "1d" ? "inline-flex" : "none";
-}
-
-function setBenchSeries(prev, prices, isPctMode = false) {
-  const valid = (prices || []).filter(v => typeof v === "number" && !isNaN(v));
-  const p0 = isPctMode ? 0 : (prev || valid[0] || 100);
-  let minP = p0, maxP = p0;
-  for (const v of valid) {
-    if (v < minP) minP = v;
-    if (v > maxP) maxP = v;
-  }
-  const pad = Math.max((maxP - minP) * 0.18, isPctMode ? 0.5 : p0 * 0.002);
-  benchData = { prev: p0, prices: valid.length ? valid : [p0], minP: minP - pad, maxP: maxP + pad, isPctMode };
-}
-
-function getInterpolatedClock(prog) {
-  const maxIdx = Math.max(0, currentTimes.length - 1);
-  const clamped = Math.max(0, Math.min(maxIdx, prog));
-  const i0 = Math.floor(clamped);
-  const i1 = Math.min(maxIdx, i0 + 1);
-  const frac = clamped - i0;
-  const s0 = currentTimes[i0] || "09:00";
-  if (currentPeriod !== "1d" || timeframeMode !== "1m" || i0 === i1) return s0;
-  const s1 = currentTimes[i1] || s0;
-  const [h0, m0] = s0.split(":").map(Number);
-  const [h1, m1] = s1.split(":").map(Number);
-  if (isNaN(h0) || isNaN(h1)) return s0;
-  const t0 = h0 * 60 + m0, t1 = h1 * 60 + m1;
-  if (t1 - t0 > 15) return s0;
-  const curM = Math.round(t0 + (t1 - t0) * frac);
-  return `${String(Math.floor(curM / 60)).padStart(2, "0")}:${String(curM % 60).padStart(2, "0")}`;
-}
-
-function resampleSeries(arr, targetLen) {
-  if (!arr || arr.length === 0) return Array(targetLen).fill(0);
-  if (arr.length === targetLen) return arr;
-  if (targetLen <= 1) return [arr[arr.length - 1]];
-  const out = [];
-  for (let i = 0; i < targetLen; i++) {
-    const pos = (i / (targetLen - 1)) * (arr.length - 1);
-    const a = Math.floor(pos), b = Math.min(arr.length - 1, a + 1);
-    out.push(arr[a] + (arr[b] - arr[a]) * (pos - a));
-  }
-  return out;
-}
-
-function applyPeriod(period) {
-  if (!rawDataset) return;
-  currentPeriod = period;
-  document.querySelectorAll(".period-btn").forEach(b => b.classList.toggle("active", b.dataset.period === period));
-  updateAxisLabels();
-
-  const marksEl = document.getElementById("tlMarks");
-  const cfg = PERIOD_CONFIG[period];
-  const mCfg = MARKET_CONFIG[currentMarket];
-
-  if (period === "1d") {
-    const d1 = rawDataset.d1;
-    currentTimes = d1.times || [];
-    const b = d1.bench || d1.nikkei || { p: 100, v: [100] };
-    setBenchSeries(b.p, b.v, currentMarket === "portfolio");
-    for (const st of allStocks) {
-      const rec = d1.stocks[st.code];
-      st.prev = rec ? rec.p : st.prev;
-      st.prices = rec ? rec.v : [st.prev];
-    }
-    currentPeriodRange = currentTradeDate.full;
-    marksEl.innerHTML = mCfg.isJP
-      ? "<span>09:00</span><span>11:30</span><span>12:30</span><span>15:30</span>"
-      : "<span>09:30</span><span>11:30</span><span>13:30</span><span>16:00</span>";
-  } else if (period === "1w") {
-    const w1 = rawDataset.w1;
-    currentTimes = w1.times || [];
-    const b = w1.bench || w1.nikkei || { p: 100, v: [100] };
-    setBenchSeries(b.p, b.v, currentMarket === "portfolio");
-    for (const st of allStocks) {
-      const rec = w1.stocks[st.code];
-      st.prev = rec ? rec.p : st.prev;
-      st.prices = rec ? rec.v : [st.prev];
-    }
-    const n = currentTimes.length;
-    const f0 = n ? currentTimes[0].split(" ")[0] : "";
-    const f1 = n ? currentTimes[n - 1].split(" ")[0] : "";
-    currentPeriodRange = f0 && f1 ? `${f0} 〜 ${f1}` : "直近1週間";
-    marksEl.innerHTML = n >= 4
-      ? `<span>${currentTimes[0].slice(0,5)}</span><span>${currentTimes[Math.floor(n/3)].slice(0,5)}</span><span>${currentTimes[Math.floor(n*2/3)].slice(0,5)}</span><span>${currentTimes[n-1].slice(0,5)}</span>`
-      : "<span>開始</span><span>終了</span>";
-  } else {
-    const daily = rawDataset.daily;
-    const allDates = daily.dates || [];
-    let startIdx = 0;
-    if (period === "6m") startIdx = Math.max(0, allDates.length - 126);
-    else {
-      const latestYear = (allDates[allDates.length - 1] || "").slice(0, 4);
-      const found = allDates.findIndex(d => d.startsWith(latestYear));
-      startIdx = found >= 0 ? found : 0;
-    }
-    currentTimes = allDates.slice(startIdx);
-
-    for (const st of allStocks) {
-      const fullArr = daily.stocks[st.code] || [];
-      const slice = fullArr.slice(startIdx);
-      const base = startIdx > 0 && fullArr[startIdx - 1] ? fullArr[startIdx - 1] : (slice[0] || st.prev);
-      st.prev = base;
-      st.prices = slice.length ? slice : [base];
-    }
-
-    if (currentMarket === "portfolio") {
-      const avgSeries = currentTimes.map((_, idx) => {
-        if (!allStocks.length) return 0;
-        let sum = 0;
-        for (const st of allStocks) {
-          const p = st.prices[idx] ?? st.prev;
-          sum += st.prev > 0 ? ((p - st.prev) / st.prev) * 100 : 0;
-        }
-        return +(sum / allStocks.length).toFixed(2);
-      });
-      setBenchSeries(0, avgSeries, true);
-    } else {
-      const bArr = daily.bench || daily.nikkei || [];
-      const nSlice = bArr.slice(startIdx);
-      const nBase = startIdx > 0 && bArr[startIdx - 1] ? bArr[startIdx - 1] : (nSlice[0] || 100);
-      setBenchSeries(nBase, nSlice, false);
-    }
-
-    const n = currentTimes.length;
-    const f0 = n ? formatTradeDate(currentTimes[0]).ymd : "";
-    const f1 = n ? formatTradeDate(currentTimes[n - 1]).ymd : "";
-    currentPeriodRange = f0 && f1 ? `${f0} 〜 ${f1.slice(5)}` : cfg.label;
-    marksEl.innerHTML = n >= 4
-      ? `<span>${currentTimes[0].slice(2)}</span><span>${currentTimes[Math.floor(n/3)].slice(5)}</span><span>${currentTimes[Math.floor(n*2/3)].slice(5)}</span><span>${currentTimes[n-1].slice(5)}</span>`
-      : "<span>開始</span><span>最新</span>";
-  }
-
-  document.getElementById("rangePill").textContent = `${cfg.label}: ${currentPeriodRange}`;
-  document.getElementById("benchTitle").textContent = rawDataset.bench_name || mCfg.bench;
-  document.getElementById("nkPeriodLabel").textContent = `${cfg.label} ${currentPeriodRange}`;
-
-  const slider = document.getElementById("tlSlider");
-  slider.max = Math.max(0, currentTimes.length - 1);
-  playProgress = 0;
-  updatePricesAtProgress(0);
-  syncBodies();
-  setPlaying(allStocks.length > 0);
-}
-
-function updatePricesAtProgress(prog) {
-  const maxIdx = Math.max(0, currentTimes.length - 1);
-  const clamped = Math.max(0, Math.min(maxIdx, prog));
-  const i0 = Math.floor(clamped);
-  const i1 = Math.min(maxIdx, i0 + 1);
-  const t = clamped - i0;
-  const cur = rawDataset.currency || MARKET_CONFIG[currentMarket].currency;
-
-  for (const st of allStocks) {
-    const p0 = st.prices[i0] ?? st.prev;
-    const p1 = st.prices[i1] ?? p0;
-    const price = p0 + (p1 - p0) * t;
-    st.price = price;
-    st.chg = st.prev > 0 ? ((price - st.prev) / st.prev) * 100 : 0;
-  }
-
-  if (benchData.prices.length > 0) {
-    const np0 = benchData.prices[i0] ?? benchData.prev;
-    const np1 = benchData.prices[i1] ?? np0;
-    const np = np0 + (np1 - np0) * t;
-
-    let hi = benchData.prices[0], lo = benchData.prices[0];
-    for (let i = 0; i <= i0 && i < benchData.prices.length; i++) {
-      const v = benchData.prices[i];
-      if (v > hi) hi = v;
-      if (v < lo) lo = v;
-    }
-    if (np > hi) hi = np;
-    if (np < lo) lo = np;
-
-    const el = document.getElementById("benchVal");
-    if (benchData.isPctMode) {
-      const sign = np >= 0 ? "+" : "";
-      el.textContent = `平均 ${sign}${np.toFixed(2)}%`;
-      el.className = `nk-val ${np >= 0 ? "up" : "down"}`;
-      const upCnt = allStocks.filter(s => s.chg >= 0).length;
-      document.getElementById("nkLblBase").textContent = "登録数";
-      document.getElementById("nkLblOpen").textContent = "上昇/下落";
-      document.getElementById("nkBase").textContent = `${allStocks.length}銘柄`;
-      document.getElementById("nkOpen").textContent = `${upCnt} / ${allStocks.length - upCnt}`;
-      document.getElementById("nkHigh").textContent = `${hi >= 0 ? "+" : ""}${hi.toFixed(2)}%`;
-      document.getElementById("nkLow").textContent = `${lo >= 0 ? "+" : ""}${lo.toFixed(2)}%`;
-    } else {
-      const diff = np - benchData.prev;
-      const nChg = benchData.prev > 0 ? (diff / benchData.prev) * 100 : 0;
-      const sign = diff >= 0 ? "+" : "";
-      const diffStr = cur === "$" ? `${sign}${diff.toFixed(1)}` : `${sign}${Math.round(diff).toLocaleString()}`;
-      el.textContent = `${fmtPrice(np, cur)} (${diffStr} / ${sign}${nChg.toFixed(2)}%)`;
-      el.className = `nk-val ${diff >= 0 ? "up" : "down"}`;
-
-      const fmtStat = v => cur === "$" ? v.toLocaleString(undefined, { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString();
-      document.getElementById("nkLblBase").textContent = "基準値";
-      document.getElementById("nkLblOpen").textContent = "始値";
-      document.getElementById("nkBase").textContent = fmtStat(benchData.prev);
-      document.getElementById("nkOpen").textContent = fmtStat(benchData.prices[0]);
-      document.getElementById("nkHigh").textContent = fmtStat(hi);
-      document.getElementById("nkLow").textContent = fmtStat(lo);
-    }
-  }
-
-  const label = currentTimes[i0] || "";
-  const dateEl = document.getElementById("tlDate");
-  const clockEl = document.getElementById("tlClock");
-  const sessEl = document.getElementById("tlSession");
-  const isJP = MARKET_CONFIG[currentMarket].isJP;
-
-  if (currentPeriod === "1d") {
-    const clock = getInterpolatedClock(clamped);
-    dateEl.textContent = currentTradeDate.full;
-    clockEl.textContent = clock;
-    if (isJP) {
-      sessEl.textContent = currentMarket === "portfolio" ? "マイ株" : (clock <= "11:30" ? "前場" : "後場");
-      sessEl.className = `tl-session ${currentMarket === "portfolio" ? "period" : (clock <= "11:30" ? "am" : "pm")}`;
-    } else {
-      sessEl.textContent = "米国時間";
-      sessEl.className = "tl-session period";
-    }
-  } else if (currentPeriod === "1w") {
-    const parts = label.split(" ");
-    dateEl.textContent = `1週間 (${currentPeriodRange})`;
-    clockEl.textContent = `${parts[0] || ""} ${parts[1] || ""}`.trim();
-    sessEl.textContent = "1時間足";
-    sessEl.className = "tl-session period";
-  } else {
-    const fmt = formatTradeDate(label);
-    dateEl.textContent = `${PERIOD_CONFIG[currentPeriod].label} (${currentPeriodRange})`;
-    clockEl.textContent = fmt.full;
-    sessEl.textContent = "日足";
-    sessEl.className = "tl-session period";
-  }
-  document.getElementById("tlSlider").value = clamped;
-}
-
-// 箱に表示する上限は300銘柄まで（ハイライトは最大50銘柄を最優先で表示）
-function syncBodies() {
-  const existing = new Map(bodies.map(b => [b.code, b]));
-  const visibleSet = new Set();
-  const visibleList = [];
-  const cap = currentMarket === "portfolio" ? MAX_PORTFOLIO : Math.min(300, displayLimit);
-
-  for (const code of highlightSet) {
-    if (visibleList.length >= cap) break;
-    const st = stockMap.get(code);
-    if (st && !visibleSet.has(code)) { visibleSet.add(code); visibleList.push(st); }
-  }
-  for (const st of allStocks) {
-    if (visibleList.length >= cap) break;
-    if (!visibleSet.has(st.code)) { visibleSet.add(st.code); visibleList.push(st); }
-  }
-
-  const count = visibleList.length;
-  const maxPct = PERIOD_CONFIG[currentPeriod].maxPct;
-  const scaleFactor = Math.min(1, Math.max(0.7, arenaSize / 330));
-  const bgScale = count > 200 ? 0.38 : 0.48;
-  const cx = arenaSize / 2, cy = arenaSize / 2, R = arenaSize / 2 - 4;
-
-  const nextBodies = [];
-  visibleList.forEach((st, i) => {
-    const isHL = currentMarket === "portfolio" || highlightSet.has(st.code);
-    const { stage } = getStage(Math.abs(st.chg), maxPct);
-    const targetR = stage.r * scaleFactor * (isHL ? 1.0 : bgScale);
-    const prev = existing.get(st.code);
-    if (prev) {
-      prev.targetR = targetR;
-      prev.isHL = isHL;
-      nextBodies.push(prev);
-    } else {
-      const y = chgToY(st.chg, !!stage.isSuika, targetR);
-      const dy = Math.max(-R + targetR, Math.min(R - targetR, y - cy));
-      const halfChord = Math.sqrt(Math.max(16, (R - targetR) * (R - targetR) - dy * dy));
-      const spread = (((i * 0.6180339) % 1) - 0.5) * 1.78;
-      nextBodies.push({
-        code: st.code, isHL, x: cx + spread * halfChord, y,
-        homeSpread: spread, r: targetR, targetR,
-        squishX: 0, squishY: 0, squishVx: 0, squishVy: 0
-      });
-    }
-  });
-
-  bodies = nextBodies;
-  document.getElementById("countPill").textContent = currentMarket === "portfolio"
-    ? `マイ株: ${bodies.length}銘柄`
-    : `表示: ${bodies.length} / ${allStocks.length.toLocaleString()}銘柄`;
-  document.getElementById("emptyPortfolio").classList.toggle("show", currentMarket === "portfolio" && bodies.length === 0);
-}
-
-// フォールバック用デモデータ
-function buildDemoForMarket(mkt) {
-  const mCfg = MARKET_CONFIG[mkt];
-  const now = new Date();
-  const isoToday = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
-
-  const d1Times = [];
-  if (mCfg.isJP) {
-    for (let m = 9 * 60; m <= 11 * 60 + 30; m += 5) d1Times.push(`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`);
-    for (let m = 12 * 60 + 30; m <= 15 * 60 + 30; m += 5) d1Times.push(`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`);
-  } else {
-    for (let m = 9 * 60 + 30; m <= 16 * 60; m += 5) d1Times.push(`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`);
-  }
-  const w1Times = [];
-  for (let d = 4; d >= 0; d--) {
-    const dt = new Date(now.getTime() - d * 86400000);
-    const md = `${String(dt.getMonth()+1).padStart(2,"0")}/${String(dt.getDate()).padStart(2,"0")}`;
-    ["09:30","10:30","11:30","13:00","14:00","15:00"].forEach(h => w1Times.push(`${md} ${h}`));
-  }
-  const dailyDates = [];
-  for (let d = 220; d >= 0; d--) {
-    const dt = new Date(now.getTime() - d * 86400000 * 1.4);
-    dailyDates.push(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`);
-  }
-
-  const genSeries = (base, len, stepVol, maxPct) => {
-    let chg = 0; const arr = [];
-    for (let i = 0; i < len; i++) {
-      chg += (Math.random() - 0.49) * stepVol;
-      chg = Math.max(-maxPct, Math.min(maxPct, chg));
-      arr.push(+(base * (1 + chg / 100)).toFixed(mCfg.currency === "$" ? 2 : 1));
-    }
-    return arr;
-  };
-
-  const totalCount = mkt === "acwi" ? 43 : 120;
-  const meta = [], d1Stocks = {}, w1Stocks = {}, dailyStocks = {};
-  const repCodes = mCfg.rep;
-
-  for (let i = 0; i < totalCount; i++) {
-    let code, name, short, sector, subMkt = mCfg.label;
-    if (mkt === "jp_all" && i < DEMO_JP_SEEDS.length) {
-      [code, name, short, sector, subMkt] = DEMO_JP_SEEDS[i];
-    } else if (i < repCodes.length) {
-      code = repCodes[i]; name = code; short = code; sector = "主要";
-    } else {
-      code = mCfg.isJP ? String(1400 + i * 11) : `US${i + 1}`;
-      name = `${mCfg.label} ${code}`; short = code; sector = "その他";
-      if (mkt === "jp_all") subMkt = i % 5 === 0 ? "グロース" : i % 3 === 0 ? "スタンダード" : "プライム";
-    }
-    const base = mCfg.currency === "$" ? 80 + (i % 30) * 18 : 600 + (i % 40) * 200;
-    const vol = 0.6 + (i % 10) * 0.14;
-    meta.push({ code, name, short, sector, mkt: subMkt });
-    d1Stocks[code] = { p: base, v: genSeries(base, d1Times.length, 0.55 * vol, 15) };
-    w1Stocks[code] = { p: base, v: genSeries(base, w1Times.length, 0.9 * vol, 20) };
-    dailyStocks[code] = genSeries(base, dailyDates.length, 1.8 * vol, 50);
-  }
-  const bBase = mkt === "sp500" ? 5900 : mkt === "acwi" ? 120 : 39000;
-  return {
-    isDemo: true, trade_date: isoToday, market: mkt, currency: mCfg.currency, bench_name: mCfg.bench, meta,
-    d1: { times: d1Times, bench: { p: bBase, v: genSeries(bBase, d1Times.length, 0.25, 3) }, stocks: d1Stocks },
-    w1: { times: w1Times, bench: { p: bBase, v: genSeries(bBase, w1Times.length, 0.45, 5) }, stocks: w1Stocks },
-    daily: { dates: dailyDates, bench: genSeries(bBase * 0.92, dailyDates.length, 0.9, 25), stocks: dailyStocks }
-  };
-}
-
-// 日本株3市場（プライム・スタンダード・グロース）を並列取得して1つに統合
-async function fetchJpAllCombined() {
-  const ts = Date.now();
-  const files = [
-    { url: `./data/jp_prime.json?t=${ts}`, mkt: "プライム" },
-    { url: `./data/jp_standard.json?t=${ts}`, mkt: "スタンダード" },
-    { url: `./data/jp_growth.json?t=${ts}`, mkt: "グロース" }
-  ];
-  const parts = await Promise.all(files.map(async f => {
-    try {
-      const res = await fetch(f.url, { cache: "no-store" });
-      if (!res.ok) return null;
-      const json = await res.json();
-      if (!json || !json.d1 || !json.daily || !Array.isArray(json.meta)) return null;
-      return { json, mkt: f.mkt };
-    } catch { return null; }
-  }));
-
-  const valid = parts.filter(Boolean);
-  if (valid.length === 0) {
-    // 旧 jp_all.json があればフォールバック
-    try {
-      const res = await fetch(`./data/jp_all.json?t=${ts}`, { cache: "no-store" });
-      if (res.ok) {
-        const j = await res.json();
-        if (j && j.d1 && j.daily && Array.isArray(j.meta)) return j;
-      }
-    } catch {}
-    return buildDemoForMarket("jp_all");
-  }
-
-  const ref = valid[0].json;
-  const d1Times = ref.d1.times || [];
-  const w1Times = ref.w1.times || [];
-  const dailyDates = ref.daily.dates || [];
-
-  const meta = [], d1Stocks = {}, w1Stocks = {}, dailyStocks = {};
-  const seen = new Set();
-
-  for (const { json, mkt } of valid) {
-    for (const m of json.meta) {
-      if (seen.has(m.code)) continue;
-      seen.add(m.code);
-      meta.push({ ...m, mkt: m.mkt || mkt });
-      const r1d = json.d1.stocks[m.code];
-      const r1w = json.w1.stocks[m.code];
-      const rDay = json.daily.stocks[m.code];
-      d1Stocks[m.code] = {
-        p: r1d ? r1d.p : 100,
-        v: r1d && r1d.v && r1d.v.length === d1Times.length ? r1d.v : resampleSeries(r1d ? r1d.v : [100], d1Times.length)
-      };
-      w1Stocks[m.code] = {
-        p: r1w ? r1w.p : 100,
-        v: r1w && r1w.v && r1w.v.length === w1Times.length ? r1w.v : resampleSeries(r1w ? r1w.v : [100], w1Times.length)
-      };
-      dailyStocks[m.code] = rDay && rDay.length === dailyDates.length ? rDay : resampleSeries(rDay || [100], dailyDates.length);
-    }
-  }
-
-  return {
-    updated_at: ref.updated_at,
-    trade_date: ref.trade_date,
-    market: "jp_all",
-    currency: "¥",
-    bench_name: "日経平均",
-    count: meta.length,
-    meta,
-    d1: { times: d1Times, bench: ref.d1.bench, stocks: d1Stocks },
-    w1: { times: w1Times, bench: ref.w1.bench, stocks: w1Stocks },
-    daily: { dates: dailyDates, bench: ref.daily.bench, stocks: dailyStocks }
-  };
-}
-
-async function fetchMarketData(mkt) {
-  if (marketCache.has(mkt)) return marketCache.get(mkt);
-  let data = null;
-  if (mkt === "jp_all") {
-    data = await fetchJpAllCombined();
-  } else {
-    const mCfg = MARKET_CONFIG[mkt];
-    try {
-      const res = await fetch(`${mCfg.file}?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("not found");
-      const json = await res.json();
-      if (!json || !json.d1 || !json.daily || !Array.isArray(json.meta)) throw new Error("invalid");
-      data = json;
-    } catch (e) {
-      data = buildDemoForMarket(mkt);
-    }
-  }
-  marketCache.set(mkt, data);
-  return data;
-}
-
-async function buildPortfolioDataset() {
-  const neededMarkets = Array.from(new Set(portfolioList.map(x => x.market)));
-  if (neededMarkets.length === 0) neededMarkets.push("jp_all");
-  const loaded = {};
-  await Promise.all(neededMarkets.map(async m => { loaded[m] = await fetchMarketData(m); }));
-
-  const refMkt = loaded["jp_all"] ? "jp_all" : neededMarkets[0];
-  const ref = loaded[refMkt];
-  const d1Times = ref.d1.times || [];
-  const w1Times = ref.w1.times || [];
-  const dailyDates = ref.daily.dates || [];
-
-  const meta = [], d1Stocks = {}, w1Stocks = {}, dailyStocks = {};
-  let anyReal = false;
-
-  for (const item of portfolioList) {
-    const ds = loaded[item.market];
-    if (!ds) continue;
-    if (!ds.isDemo) anyReal = true;
-    const mInfo = ds.meta.find(x => x.code === item.code);
-    if (!mInfo) continue;
-
-    const uid = `${item.market}:${item.code}`;
-    const cur = ds.currency || MARKET_CONFIG[item.market].currency;
-    meta.push({
-      ...mInfo, code: uid, origCode: item.code, origMarket: item.market, currency: cur
-    });
-
-    const r1d = ds.d1.stocks[item.code];
-    const r1w = ds.w1.stocks[item.code];
-    const rDay = ds.daily.stocks[item.code];
-    d1Stocks[uid] = { p: r1d ? r1d.p : 100, v: resampleSeries(r1d ? r1d.v : [100], d1Times.length) };
-    w1Stocks[uid] = { p: r1w ? r1w.p : 100, v: resampleSeries(r1w ? r1w.v : [100], w1Times.length) };
-    dailyStocks[uid] = resampleSeries(rDay || [100], dailyDates.length);
-  }
-
-  const calcAvgPct = (stocksObj, len) => {
-    const keys = Object.keys(stocksObj);
-    if (!keys.length || !len) return [0];
-    return Array.from({ length: len }, (_, i) => {
+  <script>
+    const MAX_STOCKS = 100;
+    const FRUITS = ["🍎", "🍊", "🍋", "🍇", "🍓", "🍑", "🍍", "🥝", "🍒", "🥭"];
+
+    function pickFruit(code) {
       let sum = 0;
-      for (const k of keys) {
-        const rec = stocksObj[k];
-        const p = rec.v[i] ?? rec.p;
-        sum += rec.p > 0 ? ((p - rec.p) / rec.p) * 100 : 0;
+      for (let i = 0; i < String(code).length; i++) {
+        sum += String(code).charCodeAt(i);
       }
-      return +(sum / keys.length).toFixed(2);
-    });
-  };
-
-  return {
-    isDemo: !anyReal && portfolioList.length > 0,
-    trade_date: ref.trade_date,
-    market: "portfolio",
-    currency: "%",
-    bench_name: "マイ株 平均推移",
-    meta,
-    d1: { times: d1Times, bench: { p: 0, v: calcAvgPct(d1Stocks, d1Times.length) }, stocks: d1Stocks },
-    w1: { times: w1Times, bench: { p: 0, v: calcAvgPct(w1Stocks, w1Times.length) }, stocks: w1Stocks },
-    daily: { dates: dailyDates, bench: [], stocks: dailyStocks }
-  };
-}
-
-async function switchMarket(mkt) {
-  currentMarket = mkt;
-  document.querySelectorAll(".market-btn").forEach(b => b.classList.toggle("active", b.dataset.market === mkt));
-  const pill = document.getElementById("datePill");
-  pill.className = "date-pill";
-  pill.textContent = "読込中...";
-
-  const data = mkt === "portfolio" ? await buildPortfolioDataset() : await fetchMarketData(mkt);
-
-  rawDataset = data;
-  allStocks = data.meta.map(m => ({
-    ...m,
-    short: resolveShortName(m),
-    origCode: m.origCode || m.code,
-    origMarket: m.origMarket || mkt,
-    currency: m.currency || data.currency || MARKET_CONFIG[mkt].currency,
-    prev: 100, prices: [100], price: 100, chg: 0
-  }));
-  stockMap.clear();
-  const secSet = new Set(["すべて"]);
-  allStocks.forEach(s => { stockMap.set(s.code, s); if (s.sector) secSet.add(s.sector); });
-  currentSectors = Array.from(secSet);
-
-  highlightSet = loadHighlightForMarket(mkt);
-  bodies = [];
-
-  currentTradeDate = formatTradeDate(data.trade_date);
-  if (mkt === "portfolio" && allStocks.length === 0) {
-    pill.className = "date-pill";
-    pill.textContent = "マイ株 0件";
-  } else if (data.isDemo) {
-    pill.className = "date-pill demo";
-    pill.textContent = "デモデータ";
-  } else {
-    pill.className = "date-pill";
-    pill.textContent = `${currentTradeDate.short} 実データ`;
-  }
-  applyPeriod(currentPeriod);
-}
-
-// ベンチマーク／マイ株平均グラフ描画
-function drawBenchChart() {
-  nkCtx.clearRect(0, 0, nkW, nkH);
-  const prices = benchData.prices;
-  if (!prices || prices.length < 2 || currentTimes.length < 2) return;
-
-  const totalRaw = prices.length - 1;
-  const i0 = Math.floor(playProgress);
-  const i1 = Math.min(totalRaw, i0 + 1);
-  const frac = playProgress - i0;
-  const curFloat = i0 + frac;
-
-  const padL = 28, padR = 46, padY = 7;
-  const usableW = Math.max(40, nkW - padL - padR);
-  const usableH = nkH - padY * 2;
-  const span = Math.max(0.01, benchData.maxP - benchData.minP);
-  const cur = rawDataset.currency || "¥";
-  const fmtAxis = v => benchData.isPctMode
-    ? `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`
-    : (cur === "$" ? v.toFixed(1) : Math.round(v).toLocaleString());
-
-  const rawToX = idx => padL + (idx / totalRaw) * usableW;
-  const priceToY = p => padY + ((benchData.maxP - p) / span) * usableH;
-
-  const baseY = priceToY(benchData.prev);
-  nkCtx.save();
-
-  nkCtx.beginPath();
-  nkCtx.moveTo(padL, baseY);
-  nkCtx.lineTo(padL + usableW, baseY);
-  nkCtx.strokeStyle = "rgba(148, 163, 184, 0.4)";
-  nkCtx.lineWidth = 1;
-  nkCtx.setLineDash([3, 3]);
-  nkCtx.stroke();
-  nkCtx.setLineDash([]);
-
-  const badgeY = Math.max(padY + 4, Math.min(nkH - padY - 4, baseY));
-  nkCtx.fillStyle = "rgba(241, 245, 249, 0.96)";
-  nkCtx.beginPath();
-  nkCtx.roundRect(1, badgeY - 6, 23, 12, 5);
-  nkCtx.fill();
-  nkCtx.font = `800 8px ${FONT_ROUND}`;
-  nkCtx.textAlign = "center";
-  nkCtx.textBaseline = "middle";
-  nkCtx.fillStyle = "#64748b";
-  nkCtx.fillText("0%", 12.5, badgeY + 0.5);
-
-  nkCtx.font = `800 8.5px ${FONT_ROUND}`;
-  nkCtx.textAlign = "right";
-  nkCtx.fillStyle = "rgba(224, 79, 111, 0.88)";
-  nkCtx.fillText(fmtAxis(benchData.maxP), nkW - 2, padY + 2);
-  nkCtx.fillStyle = "rgba(59, 118, 196, 0.88)";
-  nkCtx.fillText(fmtAxis(benchData.minP), nkW - 2, nkH - padY - 2);
-
-  const pts = [];
-  for (let i = 0; i <= i0 && i < prices.length; i++) {
-    pts.push({ x: rawToX(i), y: priceToY(prices[i]) });
-  }
-  const pCur = (prices[i0] ?? benchData.prev) + ((prices[i1] ?? prices[i0]) - (prices[i0] ?? benchData.prev)) * frac;
-  const tipX = rawToX(curFloat);
-  const tipY = priceToY(pCur);
-  pts.push({ x: tipX, y: tipY });
-
-  if (pts.length >= 2) {
-    const isUp = pCur >= benchData.prev;
-    const grad = nkCtx.createLinearGradient(0, padY, 0, nkH - padY);
-    if (isUp) {
-      grad.addColorStop(0, "rgba(255, 133, 162, 0.28)");
-      grad.addColorStop(1, "rgba(255, 133, 162, 0.02)");
-    } else {
-      grad.addColorStop(0, "rgba(108, 198, 240, 0.02)");
-      grad.addColorStop(1, "rgba(108, 198, 240, 0.28)");
+      return FRUITS[sum % FRUITS.length];
     }
 
-    nkCtx.beginPath();
-    nkCtx.moveTo(pts[0].x, baseY);
-    for (const pt of pts) nkCtx.lineTo(pt.x, pt.y);
-    nkCtx.lineTo(tipX, baseY);
-    nkCtx.closePath();
-    nkCtx.fillStyle = grad;
-    nkCtx.fill();
-
-    nkCtx.beginPath();
-    nkCtx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) nkCtx.lineTo(pts[i].x, pts[i].y);
-    nkCtx.strokeStyle = isUp ? "#ef6382" : "#569ee0";
-    nkCtx.lineWidth = 2.2;
-    nkCtx.lineJoin = "round";
-    nkCtx.lineCap = "round";
-    nkCtx.stroke();
-
-    nkCtx.beginPath();
-    nkCtx.arc(tipX, tipY, 3.8, 0, Math.PI * 2);
-    nkCtx.fillStyle = isUp ? "#ef6382" : "#569ee0";
-    nkCtx.fill();
-    nkCtx.strokeStyle = "#fff";
-    nkCtx.lineWidth = 1.6;
-    nkCtx.stroke();
-  }
-  nkCtx.restore();
-}
-
-// 位置更新
-function stepPhysics(dt) {
-  const count = bodies.length;
-  const maxPct = PERIOD_CONFIG[currentPeriod].maxPct;
-  const scaleFactor = Math.min(1, Math.max(0.7, arenaSize / 330));
-  const bgScale = count > 200 ? 0.38 : 0.48;
-  const cx = arenaSize / 2, cy = arenaSize / 2, R = arenaSize / 2 - 3;
-
-  const hlList = [];
-
-  for (const b of bodies) {
-    const st = stockMap.get(b.code);
-    if (!st) continue;
-    const isHL = currentMarket === "portfolio" || highlightSet.has(b.code);
-    b.isHL = isHL;
-
-    const absChg = Math.abs(st.chg);
-    const { stage } = getStage(absChg, maxPct);
-    const isSuika = !!stage.isSuika;
-    b.isSuika = isSuika;
-
-    b.targetR = stage.r * scaleFactor * (isHL ? 1.0 : bgScale);
-    b.r += (b.targetR - b.r) * Math.min(1, dt * 7);
-
-    const ty = chgToY(st.chg, isSuika, b.r);
-    b.y += (ty - b.y) * Math.min(1, dt * 8.5);
-
-    let tx;
-    if (isSuika) {
-      tx = cx + (b.homeSpread || 0) * (arenaSize * 0.24);
-    } else {
-      const dy = Math.max(-(R - b.r), Math.min(R - b.r, b.y - cy));
-      const halfChord = Math.sqrt(Math.max(16, (R - b.r) * (R - b.r) - dy * dy));
-      tx = cx + (b.homeSpread || 0) * halfChord;
+    function formatChg(chg) {
+      const num = Number(chg);
+      if (!Number.isFinite(num)) return { text: "0.00%", cls: "chg-flat" };
+      if (num > 0) return { text: `+${num.toFixed(2)}%`, cls: "chg-up" };
+      if (num < 0) return { text: `${num.toFixed(2)}%`, cls: "chg-down" };
+      return { text: "0.00%", cls: "chg-flat" };
     }
 
-    if (!isHL) {
-      b.x += (tx - b.x) * Math.min(1, dt * 5.0);
-      continue;
-    }
+    async function loadTestPrime() {
+      const statusEl = document.getElementById("statusMsg");
+      const gridEl = document.getElementById("stockGrid");
+      const versionEl = document.getElementById("versionBadge");
+      const updatedEl = document.getElementById("updatedAt");
+      const countEl = document.getElementById("countInfo");
 
-    b.x += (tx - b.x) * Math.min(1, dt * 2.4);
+      statusEl.style.display = "none";
+      gridEl.innerHTML = "";
 
-    if (dragBody !== b) {
-      const k = 220, c = 16;
-      b.squishVx += (-k * b.squishX - c * b.squishVx) * dt;
-      b.squishVy += (-k * b.squishY - c * b.squishVy) * dt;
-      b.squishX += b.squishVx * dt;
-      b.squishY += b.squishVy * dt;
-      if (Math.abs(b.squishX) < 0.002 && Math.abs(b.squishVx) < 0.02) { b.squishX = 0; b.squishVx = 0; }
-      if (Math.abs(b.squishY) < 0.002 && Math.abs(b.squishVy) < 0.02) { b.squishY = 0; b.squishVy = 0; }
-    }
-    hlList.push(b);
-  }
-
-  for (let it = 0; it < 3; it++) {
-    for (let i = 0; i < hlList.length; i++) {
-      const a = hlList[i];
-      for (let j = i + 1; j < hlList.length; j++) {
-        const b = hlList[j];
-        const dy = b.y - a.y;
-        const minDist = a.r + b.r + 1.5;
-        if (Math.abs(dy) >= minDist) continue;
-        const dx = b.x - a.x;
-        const dist = Math.hypot(dx, dy);
-        if (dist < minDist) {
-          const sign = dx === 0 ? (i % 2 === 0 ? 1 : -1) : Math.sign(dx);
-          const overlapX = (minDist - dist) * 0.35;
-          a.x -= sign * overlapX * 0.5;
-          b.x += sign * overlapX * 0.5;
+      try {
+        const res = await fetch(`./test_jp_prime.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`JSONの読み込みに失敗しました (HTTP ${res.status})`);
         }
-      }
-      if (!a.isSuika) {
-        const dy = Math.max(-(R - a.r), Math.min(R - a.r, a.y - cy));
-        const maxDx = Math.sqrt(Math.max(4, (R - a.r) * (R - a.r) - dy * dy));
-        if (a.x < cx - maxDx) a.x = cx - maxDx;
-        if (a.x > cx + maxDx) a.x = cx + maxDx;
-      } else {
-        const maxDx = arenaSize * 0.38;
-        if (a.x < cx - maxDx) a.x = cx - maxDx;
-        if (a.x > cx + maxDx) a.x = cx + maxDx;
-      }
-    }
-  }
-}
+        const data = await res.json();
+        const rawList = Array.isArray(data.stocks) ? data.stocks : [];
+        const limitedList = rawList.slice(0, MAX_STOCKS);
 
-function shadeColor(hex, percent) {
-  const num = parseInt(hex.replace("#", ""), 16);
-  const amt = Math.round(2.55 * percent);
-  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
-  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
-  const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
-  return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
-}
+        const verText = data.version ? `v${String(data.version).replace(/^v/i, "")}` : "未設定";
+        const dateText = data.updated_at || data.data_date || "不明";
 
-function drawFruit(b, now) {
-  const st = stockMap.get(b.code);
-  if (!st) return;
-  const isHL = b.isHL;
-  const isUp = st.chg >= 0;
-  const cfg = PERIOD_CONFIG[currentPeriod];
-  const cur = st.currency || "¥";
-  const isJPStock = st.origMarket === "jp_all";
-  const { stage } = getStage(Math.abs(st.chg), cfg.maxPct);
-  const isSuika = !!stage.isSuika;
-  const isLimitHigh = isJPStock && cfg.showLimitBadge && st.chg >= cfg.maxPct;
-  const isLimitLow = isJPStock && cfg.showLimitBadge && st.chg <= -cfg.maxPct;
-  const r = b.r;
+        versionEl.textContent = `バージョン: ${verText}`;
+        updatedEl.textContent = `更新日・時刻: ${dateText}`;
+        countEl.textContent = `表示件数: ${limitedList.length} / 最大${MAX_STOCKS}銘柄（JSON総数: ${rawList.length}）`;
 
-  if (!isHL) {
-    ctx.save();
-    ctx.globalAlpha = isSuika ? 0.68 : 0.34;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = isUp ? stage.fresh : stage.rotten;
-    ctx.fill();
-    ctx.lineWidth = isSuika ? 2 : 1;
-    ctx.strokeStyle = isSuika ? "#ffd966" : "rgba(255,255,255,0.85)";
-    ctx.stroke();
-    if (r >= 9) {
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = `700 ${Math.max(6.5, Math.min(9, r * 0.42))}px ${FONT_ROUND}`;
-      ctx.fillStyle = "#334155";
-      ctx.fillText(st.short.slice(0, 4), b.x, b.y);
-    }
-    ctx.restore();
-    return;
-  }
-
-  ctx.save();
-  ctx.translate(b.x, b.y);
-  const sx = 1 + b.squishX * 0.2 - Math.abs(b.squishY) * 0.07;
-  const sy = 1 + b.squishY * 0.2 - Math.abs(b.squishX) * 0.07;
-  ctx.transform(sx, b.squishY * 0.1, b.squishX * 0.1, sy, 0, 0);
-
-  if (isSuika) {
-    const pulse = 1 + Math.sin(now * 0.006) * 0.06;
-    ctx.beginPath(); ctx.arc(0, 0, (r + 9) * pulse, 0, Math.PI * 2);
-    ctx.fillStyle = isUp ? "rgba(255, 217, 102, 0.36)" : "rgba(147, 197, 253, 0.36)";
-    ctx.fill();
-  }
-
-  ctx.beginPath(); ctx.arc(0, 0, r + 3.5, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
-  ctx.fill();
-  ctx.beginPath(); ctx.arc(0, r * 0.09, r, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(100, 116, 139, 0.14)";
-  ctx.fill();
-
-  const grad = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.1, 0, 0, r);
-  if (isUp) {
-    grad.addColorStop(0, "#ffffff");
-    grad.addColorStop(0.28, shadeColor(stage.fresh, 12));
-    grad.addColorStop(0.75, stage.fresh);
-    grad.addColorStop(1, shadeColor(stage.fresh, -14));
-  } else {
-    grad.addColorStop(0, shadeColor(stage.rotten, 22));
-    grad.addColorStop(0.65, stage.rotten);
-    grad.addColorStop(1, shadeColor(stage.rotten, -20));
-  }
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = grad; ctx.fill();
-
-  if (stage.stripe) {
-    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
-    ctx.strokeStyle = isUp ? "rgba(31, 122, 76, 0.38)" : "rgba(45, 58, 50, 0.45)";
-    ctx.lineWidth = r * 0.12;
-    for (let k = -2; k <= 2; k++) {
-      ctx.beginPath(); ctx.arc(k * r * 0.55, 0, r * 0.95, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.lineWidth = isSuika ? 3.2 : 2.2;
-  ctx.strokeStyle = isSuika ? (isUp ? "#ffd966" : "#64748b") : "rgba(255,255,255,0.95)";
-  ctx.stroke();
-
-  ctx.save(); ctx.translate(0, -r * 0.92);
-  ctx.beginPath(); ctx.moveTo(0, 3); ctx.quadraticCurveTo(2, -5, 5, -9);
-  ctx.strokeStyle = isUp ? "#7f5539" : "#6b635b"; ctx.lineWidth = Math.max(1.6, r * 0.07); ctx.lineCap = "round"; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(-r * 0.18, -3, r * 0.2, r * 0.09, -0.4, 0, Math.PI * 2);
-  ctx.fillStyle = isUp ? stage.stem : "#858e7a"; ctx.fill();
-  ctx.restore();
-
-  if (isUp) {
-    ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.22, r * 0.11, -0.6, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.fill();
-    const fy = -r * 0.46;
-    ctx.fillStyle = "rgba(51,65,85,0.72)";
-    ctx.beginPath(); ctx.arc(-r * 0.2, fy, Math.max(1.4, r * 0.055), 0, Math.PI * 2);
-    ctx.arc(r * 0.2, fy, Math.max(1.4, r * 0.055), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(0, fy + r * 0.03, r * 0.11, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.strokeStyle = "rgba(51,65,85,0.72)"; ctx.lineWidth = Math.max(1.2, r * 0.045); ctx.stroke();
-  } else {
-    ctx.fillStyle = "rgba(75, 60, 55, 0.18)";
-    ctx.beginPath(); ctx.ellipse(r * 0.32, r * 0.24, r * 0.22, r * 0.14, 0.4, 0, Math.PI * 2); ctx.fill();
-    const fy = -r * 0.46;
-    ctx.strokeStyle = "rgba(51,65,85,0.72)"; ctx.lineWidth = Math.max(1.2, r * 0.045);
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.26, fy - 2); ctx.lineTo(-r * 0.14, fy + 2);
-    ctx.moveTo(r * 0.26, fy - 2); ctx.lineTo(r * 0.14, fy + 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, fy + r * 0.16, r * 0.1, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-  }
-
-  const f1 = Math.max(8, Math.min(12.5, r * 0.28));
-  const f2 = Math.max(7.5, Math.min(11, r * 0.23));
-  const f3 = Math.max(8.5, Math.min(12.5, r * 0.28));
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-  const drawOutlined = (text, y, font, fill) => {
-    ctx.font = font; ctx.lineWidth = 3.2; ctx.strokeStyle = "rgba(255,255,255,0.96)";
-    ctx.strokeText(text, 0, y); ctx.fillStyle = fill; ctx.fillText(text, 0, y);
-  };
-  drawOutlined(st.short, -f2 * 0.72, `800 ${f1}px ${FONT_ROUND}`, "#1e293b");
-  drawOutlined(fmtPrice(st.price, cur), f2 * 0.35, `700 ${f2}px ${FONT_ROUND}`, "#475569");
-  drawOutlined(`${st.chg >= 0 ? "+" : ""}${st.chg.toFixed(1)}%`, f2 * 1.45, `800 ${f3}px ${FONT_ROUND}`, isUp ? "#e04f6f" : "#3b76c4");
-
-  if (isLimitHigh || isLimitLow || isSuika) {
-    const labelTxt = isLimitHigh ? "S高" : isLimitLow ? "S安" : "突破!";
-    const bw = 34, bh = 15, bx = r * 0.5, by = -r * 0.72;
-    ctx.fillStyle = isUp ? "#ffd166" : "#475569";
-    ctx.beginPath(); ctx.roundRect(bx - bw/2, by - bh/2, bw, bh, 8); ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.font = `800 9.5px ${FONT_ROUND}`; ctx.fillStyle = isUp ? "#9b1c1c" : "#f8fafc";
-    ctx.fillText(labelTxt, bx, by + 0.5);
-  }
-  ctx.restore();
-}
-
-// ドラッグ＆タップ
-let dragBody = null, pointerStart = null, pointerMoved = false;
-function getCanvasPoint(e) {
-  const rect = canvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left - STAGE_PAD, y: e.clientY - rect.top - STAGE_PAD };
-}
-function hitTest(px, py) {
-  const ordered = [
-    ...bodies.filter(b => b.isHL).sort((a, b) => b.r - a.r),
-    ...bodies.filter(b => !b.isHL).sort((a, b) => b.r - a.r)
-  ];
-  for (const b of ordered) if (Math.hypot(px - b.x, py - b.y) <= Math.max(b.r, 12)) return b;
-  return null;
-}
-canvas.addEventListener("pointerdown", e => {
-  const pt = getCanvasPoint(e), hit = hitTest(pt.x, pt.y);
-  if (!hit) return;
-  canvas.setPointerCapture(e.pointerId);
-  dragBody = hit; pointerStart = pt; pointerMoved = false;
-});
-canvas.addEventListener("pointermove", e => {
-  if (!dragBody || !pointerStart) return;
-  const pt = getCanvasPoint(e), dx = pt.x - pointerStart.x, dy = pt.y - pointerStart.y;
-  if (Math.hypot(dx, dy) > 6) pointerMoved = true;
-  if (dragBody.isHL) {
-    dragBody.squishX = Math.max(-1, Math.min(1, dx / 45));
-    dragBody.squishY = Math.max(-1, Math.min(1, dy / 45));
-  }
-});
-canvas.addEventListener("pointerup", () => {
-  if (!dragBody) return;
-  if (!pointerMoved) openDetail(dragBody.code);
-  else if (dragBody.isHL) { dragBody.squishVx = -dragBody.squishX * 10; dragBody.squishVy = -dragBody.squishY * 10; }
-  dragBody = null; pointerStart = null;
-});
-canvas.addEventListener("pointercancel", () => { dragBody = null; pointerStart = null; });
-
-// 詳細モーダル
-function openDetail(code) {
-  const st = stockMap.get(code);
-  if (!st) return;
-  detailTargetKey = code;
-  const cfg = PERIOD_CONFIG[currentPeriod];
-  const cur = st.currency || "¥";
-  const isHL = highlightSet.has(code);
-  const inPF = isInPortfolio(st.origMarket, st.origCode);
-  const { stage, next, minPct, nextPct } = getStage(Math.abs(st.chg), cfg.maxPct);
-  const clockStr = document.getElementById("tlClock").textContent;
-  const subTag = st.mkt ? ` / ${st.mkt}` : "";
-  document.getElementById("detailCode").textContent = `${st.origCode}${subTag} / ${st.sector}`;
-  document.getElementById("detailName").textContent = st.name;
-  document.getElementById("detailTimeLabel").textContent = `${clockStr} 時点の株価`;
-  document.getElementById("detailBaseLabel").textContent = cfg.baseLabel;
-  document.getElementById("detailPrice").textContent = fmtPrice(st.price, cur);
-  const chgEl = document.getElementById("detailChg");
-  chgEl.textContent = `${st.chg >= 0 ? "+" : ""}${st.chg.toFixed(2)}%`;
-  chgEl.className = `detail-chg ${st.chg >= 0 ? "up-txt" : "down-txt"}`;
-  document.getElementById("detailStage").textContent = `${stage.emoji} ${stage.name}`;
-  document.getElementById("detailMeta").textContent = `基準株価（${cfg.baseLabel}）：${fmtPrice(st.prev, cur)}`;
-
-  const fill = document.getElementById("detailEvoFill");
-  fill.className = `evo-fill ${st.chg < 0 ? "down" : ""}`;
-  if (next) {
-    const pct = Math.max(0, Math.min(100, ((Math.abs(st.chg) - minPct) / Math.max(0.1, nextPct - minPct)) * 100));
-    fill.style.width = `${pct}%`;
-    document.getElementById("detailNext").textContent = `次：${next.emoji} ${next.name} (${nextPct}%)`;
-  } else {
-    fill.style.width = "100%";
-    document.getElementById("detailNext").textContent = "スイカ突破！";
-  }
-
-  const pfBtn = document.getElementById("btnTogglePortfolio");
-  if (inPF) {
-    pfBtn.textContent = "💼 ポートフォリオから外す";
-    pfBtn.style.background = "#f3e8ff"; pfBtn.style.color = "#6b21a8"; pfBtn.style.border = "none";
-  } else {
-    pfBtn.textContent = "💼 ポートフォリオに登録（保存）";
-    pfBtn.style.background = "linear-gradient(135deg, #a78bfa 0%, #f472b6 100%)"; pfBtn.style.color = "#fff"; pfBtn.style.border = "none";
-  }
-
-  const hlBtn = document.getElementById("btnToggleHighlight");
-  if (currentMarket === "portfolio") {
-    hlBtn.style.display = "none";
-  } else {
-    hlBtn.style.display = "block";
-    if (isHL) {
-      hlBtn.textContent = "★ ハイライトを解除（背景に戻す）";
-      hlBtn.style.background = "#ffe4e8"; hlBtn.style.color = "#c5304f"; hlBtn.style.border = "none";
-    } else {
-      hlBtn.textContent = "★ この銘柄をハイライトに追加";
-      hlBtn.style.background = "linear-gradient(135deg, #ff9ebb 0%, #ffb88c 100%)"; hlBtn.style.color = "#fff"; hlBtn.style.border = "none";
-    }
-  }
-  document.getElementById("detailModal").classList.add("open");
-}
-document.getElementById("closeDetail").onclick = () => document.getElementById("detailModal").classList.remove("open");
-document.getElementById("detailModal").onclick = e => { if (e.target.id === "detailModal") e.target.classList.remove("open"); };
-document.getElementById("btnTogglePortfolio").onclick = () => {
-  const st = stockMap.get(detailTargetKey);
-  if (!st) return;
-  togglePortfolioItem(st.origMarket, st.origCode);
-  document.getElementById("detailModal").classList.remove("open");
-  if (currentMarket === "portfolio") switchMarket("portfolio");
-};
-document.getElementById("btnToggleHighlight").onclick = () => {
-  if (!detailTargetKey || currentMarket === "portfolio") return;
-  if (highlightSet.has(detailTargetKey)) highlightSet.delete(detailTargetKey);
-  else {
-    if (highlightSet.size >= MAX_HIGHLIGHT) { alert(`ハイライトは最大${MAX_HIGHLIGHT}銘柄まで選択できます。`); return; }
-    highlightSet.add(detailTargetKey);
-  }
-  saveHighlightForMarket(currentMarket, highlightSet);
-  syncBodies();
-  document.getElementById("detailModal").classList.remove("open");
-};
-
-// セッティングモーダル（最大300表示・最大50ハイライト／ポートフォリオ登録）
-let settingsMode = "hl";
-let pfSourceMarket = "jp_all";
-let pfSourceStocks = [];
-let tempSelected = new Set();
-let tempPortfolio = [];
-let tempLimit = displayLimit;
-let activeSector = "すべて";
-let activeJpMkt = "すべて";
-
-async function loadPfSourceStocks(mkt) {
-  pfSourceMarket = mkt;
-  const ds = await fetchMarketData(mkt);
-  const cur = ds.currency || MARKET_CONFIG[mkt].currency;
-  const d1 = ds.d1 || { stocks: {} };
-  pfSourceStocks = ds.meta.map(m => {
-    const rec = d1.stocks[m.code];
-    const prev = rec ? rec.p : 100;
-    const arr = rec && rec.v && rec.v.length ? rec.v : [prev];
-    const price = arr[arr.length - 1];
-    const chg = prev > 0 ? ((price - prev) / prev) * 100 : 0;
-    return { ...m, short: resolveShortName(m), price, chg, currency: cur };
-  });
-  activeSector = "すべて";
-  activeJpMkt = "すべて";
-  buildSettingsFilters();
-  renderSettingsGrid();
-}
-
-function buildLimitBtns() {
-  const wrap = document.getElementById("limitBtns");
-  wrap.innerHTML = "";
-  DISPLAY_OPTIONS.forEach(num => {
-    const b = document.createElement("button");
-    b.className = `limit-btn ${tempLimit === num ? "active" : ""}`;
-    b.textContent = `${num}`;
-    b.onclick = () => { tempLimit = num; buildLimitBtns(); };
-    wrap.appendChild(b);
-  });
-  const sub = document.getElementById("limitSubTxt");
-  const total = currentMarket === "portfolio" ? portfolioList.length : allStocks.length;
-  sub.textContent = total < tempLimit
-    ? `収録全 ${total.toLocaleString()}銘柄 をすべて表示します`
-    : `収録全 ${total.toLocaleString()}銘柄 から上位 ${tempLimit}銘柄 を箱に表示します`;
-}
-
-function buildSettingsFilters() {
-  const isPF = settingsMode === "pf";
-  const targetMkt = isPF ? pfSourceMarket : currentMarket;
-  const list = isPF ? pfSourceStocks : allStocks;
-
-  const pfWrap = document.getElementById("pfMarketTabs");
-  if (isPF) {
-    pfWrap.style.display = "flex";
-    pfWrap.innerHTML = "";
-    ["jp_all", "sp500", "acwi"].forEach(m => {
-      const b = document.createElement("button");
-      b.className = `tab-btn ${pfSourceMarket === m ? "active" : ""}`;
-      b.textContent = MARKET_CONFIG[m].label;
-      b.onclick = () => loadPfSourceStocks(m);
-      pfWrap.appendChild(b);
-    });
-  } else {
-    pfWrap.style.display = "none";
-  }
-
-  const jpWrap = document.getElementById("jpMktFilterTabs");
-  if (targetMkt === "jp_all") {
-    jpWrap.style.display = "flex";
-    jpWrap.innerHTML = "";
-    ["すべて", "プライム", "スタンダード", "グロース"].forEach(mk => {
-      const b = document.createElement("button");
-      b.className = `tab-btn ${activeJpMkt === mk ? "sub-active" : ""}`;
-      b.textContent = mk;
-      b.onclick = () => { activeJpMkt = mk; buildSettingsFilters(); renderSettingsGrid(); };
-      jpWrap.appendChild(b);
-    });
-  } else {
-    jpWrap.style.display = "none";
-  }
-
-  const secSet = new Set(["すべて"]);
-  list.forEach(s => { if (s.sector) secSet.add(s.sector); });
-  const secWrap = document.getElementById("sectorTabs");
-  secWrap.innerHTML = "";
-  Array.from(secSet).forEach(sec => {
-    const b = document.createElement("button");
-    b.className = `tab-btn ${activeSector === sec ? "active" : ""}`;
-    b.textContent = sec;
-    b.onclick = () => { activeSector = sec; buildSettingsFilters(); renderSettingsGrid(); };
-    secWrap.appendChild(b);
-  });
-}
-
-function renderSettingsGrid() {
-  const isPF = settingsMode === "pf";
-  const targetMkt = isPF ? pfSourceMarket : currentMarket;
-  const list = isPF ? pfSourceStocks : allStocks;
-  const q = document.getElementById("searchInput").value.trim().toLowerCase();
-  const grid = document.getElementById("stockGrid");
-  grid.innerHTML = "";
-
-  let shown = 0;
-  const maxRender = q ? 200 : 120;
-  for (const s of list) {
-    if (targetMkt === "jp_all" && activeJpMkt !== "すべて" && s.mkt !== activeJpMkt) continue;
-    if (activeSector !== "すべて" && s.sector !== activeSector) continue;
-    if (q && !s.name.toLowerCase().includes(q) && !s.short.toLowerCase().includes(q) && !s.code.toLowerCase().includes(q)) continue;
-    if (++shown > maxRender) break;
-
-    const isSel = isPF
-      ? tempPortfolio.some(x => x.market === pfSourceMarket && x.code === s.code)
-      : tempSelected.has(s.code);
-
-    const div = document.createElement("div");
-    div.className = `stock-item ${isSel ? (isPF ? "pf-selected" : "selected") : ""}`;
-    const subTag = s.mkt && targetMkt === "jp_all" ? ` ${s.mkt.slice(0,2)}` : "";
-    const cur = s.currency || MARKET_CONFIG[targetMkt].currency;
-    div.innerHTML = `
-      <div class="stock-item-top"><span>${s.code}${subTag}</span><span>${isSel ? (isPF ? "💼" : "★") : ""}</span></div>
-      <div class="stock-item-name">${s.short}</div>
-      <div class="stock-item-price ${s.chg >= 0 ? "up-txt" : "down-txt"}">
-        ${fmtPrice(s.price, cur)} (${s.chg >= 0 ? "+" : ""}${s.chg.toFixed(1)}%)
-      </div>`;
-    div.onclick = () => {
-      if (isPF) {
-        const idx = tempPortfolio.findIndex(x => x.market === pfSourceMarket && x.code === s.code);
-        if (idx >= 0) tempPortfolio.splice(idx, 1);
-        else {
-          if (tempPortfolio.length >= MAX_PORTFOLIO) { alert(`ポートフォリオは最大${MAX_PORTFOLIO}銘柄まで登録できます。`); return; }
-          tempPortfolio.push({ market: pfSourceMarket, code: s.code });
+        if (limitedList.length === 0) {
+          statusEl.textContent = "プライム銘柄データが空です。GitHub Actions で test_fetch_prime.py を実行してください。";
+          statusEl.style.display = "block";
+          return;
         }
-      } else {
-        if (tempSelected.has(s.code)) tempSelected.delete(s.code);
-        else {
-          if (tempSelected.size >= MAX_HIGHLIGHT) { alert(`ハイライトは最大${MAX_HIGHLIGHT}銘柄まで選択できます。`); return; }
-          tempSelected.add(s.code);
+
+        const frag = document.createDocumentFragment();
+        for (const item of limitedList) {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const chgInfo = formatChg(item.chg);
+          const priceNum = Number(item.price);
+          const priceText = Number.isFinite(priceNum) ? `${priceNum.toLocaleString()}円` : "-";
+
+          card.innerHTML = `
+            <div class="card-top">
+              <span>${item.code || ""}</span>
+              <span class="fruit">${pickFruit(item.code || "")}</span>
+            </div>
+            <div class="name" title="${item.name || ""}">${item.short || item.name || item.code}</div>
+            <div class="price-row">
+              <span class="price">${priceText}</span>
+              <span class="${chgInfo.cls}">${chgInfo.text}</span>
+            </div>
+          `;
+          frag.appendChild(card);
         }
+        gridEl.appendChild(frag);
+      } catch (err) {
+        versionEl.textContent = "バージョン: -";
+        updatedEl.textContent = "更新日・時刻: 取得エラー";
+        countEl.textContent = "表示件数: 0 / 最大100銘柄";
+        statusEl.textContent = `エラー: ${err.message}（./test_jp_prime.json が存在するか確認してください）`;
+        statusEl.style.display = "block";
       }
-      renderSettingsGrid();
-    };
-    grid.appendChild(div);
-  }
-  document.getElementById("pickerCountTxt").textContent = isPF
-    ? `💼 ${tempPortfolio.length} / ${MAX_PORTFOLIO} 登録中`
-    : `★ ${tempSelected.size} / ${MAX_HIGHLIGHT} ハイライト`;
-}
-
-async function openSettingsModal(initialMode = "hl") {
-  settingsMode = currentMarket === "portfolio" ? "pf" : initialMode;
-  tempSelected = new Set(highlightSet);
-  tempPortfolio = portfolioList.map(x => ({ ...x }));
-  tempLimit = displayLimit;
-  activeSector = "すべて";
-  activeJpMkt = "すべて";
-  document.getElementById("searchInput").value = "";
-  updateSettingsModeUI();
-  document.getElementById("settingsModal").classList.add("open");
-  if (settingsMode === "pf") {
-    await loadPfSourceStocks(currentMarket === "portfolio" ? "jp_all" : currentMarket);
-  }
-}
-
-function updateSettingsModeUI() {
-  const isPF = settingsMode === "pf";
-  document.getElementById("modeTabHL").classList.toggle("active", !isPF);
-  document.getElementById("modeTabPF").className = `mode-tab ${isPF ? "active pf" : ""}`;
-  document.getElementById("limitBox").style.display = isPF ? "none" : "block";
-  document.getElementById("presetRep").style.display = isPF ? "none" : "inline-block";
-  document.getElementById("presetVol").style.display = isPF ? "none" : "inline-block";
-  document.getElementById("settingsTitle").textContent = isPF
-    ? "⚙️ ポートフォリオ（マイ株）登録"
-    : `⚙️ セッティング（${MARKET_CONFIG[currentMarket].label} 全${allStocks.length.toLocaleString()}株）`;
-  buildLimitBtns();
-  buildSettingsFilters();
-  renderSettingsGrid();
-}
-
-document.getElementById("btnSettings").onclick = () => openSettingsModal("hl");
-document.getElementById("btnOpenPfSetup").onclick = () => openSettingsModal("pf");
-document.getElementById("modeTabHL").onclick = () => {
-  if (currentMarket === "portfolio") {
-    alert("マイ株タブでは登録した全銘柄がハイライト表示されます。");
-    return;
-  }
-  settingsMode = "hl";
-  activeSector = "すべて"; activeJpMkt = "すべて";
-  updateSettingsModeUI();
-};
-document.getElementById("modeTabPF").onclick = async () => {
-  settingsMode = "pf";
-  updateSettingsModeUI();
-  await loadPfSourceStocks(currentMarket === "portfolio" ? "jp_all" : currentMarket);
-};
-document.getElementById("closeSettings").onclick = () => document.getElementById("settingsModal").classList.remove("open");
-document.getElementById("settingsModal").onclick = e => { if (e.target.id === "settingsModal") e.target.classList.remove("open"); };
-document.getElementById("searchInput").oninput = renderSettingsGrid;
-document.getElementById("presetRep").onclick = () => {
-  const rep = MARKET_CONFIG[currentMarket].rep.filter(c => stockMap.has(c));
-  tempSelected = new Set(rep.length ? rep : allStocks.slice(0, 12).map(s => s.code));
-  renderSettingsGrid();
-};
-document.getElementById("presetVol").onclick = () => {
-  const top20 = [...allStocks].sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg)).slice(0, 20).map(s => s.code);
-  tempSelected = new Set(top20); renderSettingsGrid();
-};
-document.getElementById("presetClear").onclick = () => {
-  if (settingsMode === "pf") tempPortfolio = [];
-  else tempSelected.clear();
-  renderSettingsGrid();
-};
-document.getElementById("applySettings").onclick = () => {
-  portfolioList = tempPortfolio.map(x => ({ ...x }));
-  savePortfolio();
-  if (currentMarket !== "portfolio") {
-    highlightSet = new Set(Array.from(tempSelected).slice(0, MAX_HIGHLIGHT));
-    displayLimit = Math.min(300, tempLimit);
-    saveHighlightForMarket(currentMarket, highlightSet);
-    localStorage.setItem(LIMIT_KEY, String(displayLimit));
-    syncBodies();
-  } else {
-    switchMarket("portfolio");
-  }
-  document.getElementById("settingsModal").classList.remove("open");
-};
-
-// 市場タブ・期間タブ切替
-document.getElementById("marketBar").addEventListener("click", e => {
-  const btn = e.target.closest(".market-btn");
-  if (!btn || btn.dataset.market === currentMarket) return;
-  switchMarket(btn.dataset.market);
-});
-document.getElementById("periodBar").addEventListener("click", e => {
-  const btn = e.target.closest(".period-btn");
-  if (!btn || btn.dataset.period === currentPeriod) return;
-  applyPeriod(btn.dataset.period);
-});
-
-// タイムライン操作
-function setPlaying(flag) {
-  isPlaying = flag;
-  const btn = document.getElementById("btnPlay");
-  btn.textContent = flag ? "⏸ 停止" : "▶ 再生";
-  btn.classList.toggle("paused", flag);
-}
-document.getElementById("btnPlay").onclick = () => {
-  if (!isPlaying && playProgress >= currentTimes.length - 1) playProgress = 0;
-  setPlaying(!isPlaying);
-};
-document.getElementById("btnReset").onclick = () => { playProgress = 0; updatePricesAtProgress(0); };
-document.getElementById("btnTimeframe").onclick = () => {
-  timeframeMode = timeframeMode === "1m" ? "5m" : "1m";
-  document.getElementById("btnTimeframe").textContent = timeframeMode === "1m" ? "1分足" : "5分足";
-  updatePricesAtProgress(playProgress);
-};
-document.getElementById("btnSpeed").onclick = () => {
-  speedIdx = (speedIdx + 1) % SPEEDS.length;
-  document.getElementById("btnSpeed").textContent = `${SPEEDS[speedIdx]}x`;
-};
-document.getElementById("tlSlider").addEventListener("input", e => {
-  setPlaying(false);
-  playProgress = parseFloat(e.target.value);
-  updatePricesAtProgress(playProgress);
-});
-
-// メインループ
-let lastTime = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-
-  if (isPlaying && currentTimes.length > 1) {
-    let baseFps = 1.4;
-    if (currentPeriod === "1d") baseFps = timeframeMode === "1m" ? 0.65 : 1.1;
-    else if (currentPeriod === "1w") baseFps = 1.1;
-    else if (currentPeriod === "6m") baseFps = 3.0;
-    else baseFps = 4.2;
-
-    playProgress += dt * baseFps * SPEEDS[speedIdx];
-    if (playProgress >= currentTimes.length - 1) {
-      playProgress = currentTimes.length - 1;
-      setPlaying(false);
     }
-    updatePricesAtProgress(playProgress);
-  }
 
-  stepPhysics(dt);
-  drawBenchChart();
-
-  const fullSize = arenaSize + STAGE_PAD * 2;
-  ctx.clearRect(0, 0, fullSize, fullSize);
-  ctx.save();
-  ctx.translate(STAGE_PAD, STAGE_PAD);
-  const bgBodies = bodies.filter(b => !b.isHL).sort((a, b) => a.r - b.r);
-  const hlBodies = bodies.filter(b => b.isHL).sort((a, b) => a.r - b.r);
-  for (const b of bgBodies) drawFruit(b, now);
-  for (const b of hlBodies) drawFruit(b, now);
-  ctx.restore();
-
-  requestAnimationFrame(loop);
-}
-
-switchMarket("jp_all");
-requestAnimationFrame(loop);
-</script>
+    document.getElementById("reloadBtn").addEventListener("click", loadTestPrime);
+    loadTestPrime();
+  </script>
 </body>
 </html>
