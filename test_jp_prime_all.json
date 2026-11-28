@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-11-28 23:38 JST",
+  "updated_at": "2026-11-28 23:49 JST",
   "market": "jp_prime_all_test",
   "target_count": 1554,
-  "count": 1553,
-  "skipped_count": 1,
-  "elapsed_sec": 102.7,
+  "count": 1554,
+  "skipped_count": 0,
+  "elapsed_sec": 352.1,
   "stocks": [
     {
       "code": "1301",
@@ -205,6 +205,14 @@
       "sector": "建設業",
       "price": 1516.0,
       "chg": 0.0
+    },
+    {
+      "code": "1786",
+      "name": "オリエンタル白石",
+      "short": "オリエンタル",
+      "sector": "建設業",
+      "price": 317.0,
+      "chg": 0.63
     },
     {
       "code": "1801",
