@@ -1,14 +1,14 @@
 {
   "version": "1.0.0",
   "data_date": "2026-11-29",
-  "updated_at": "2026-11-29 00:38 JST",
+  "updated_at": "2026-11-29 00:42 JST",
   "mode": "prime_100_test",
   "source_file": "data_j.xlsx",
   "max_stocks": 100,
   "target_count": 100,
   "count": 100,
   "skipped_count": 0,
-  "elapsed_sec": 20.3,
+  "elapsed_sec": 30.0,
   "stocks": [
     {
       "code": "1301",
