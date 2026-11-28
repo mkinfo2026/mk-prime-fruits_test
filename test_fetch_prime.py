@@ -1,18 +1,91 @@
-import glob
 import json
 import math
-import os
-import tempfile
 import time
 from datetime import datetime, timezone, timedelta
-import pandas as pd
 import yfinance as yf
 
-# None の場合はリポジトリ直下の .xlsx（なければ .xmlx）ファイルを自動で探します
-EXCEL_FILE = None
-DATA_VERSION = "1.0.0"
-MAX_STOCKS = 100
-CHUNK_SIZE = 20
+STOCKS = [
+    {"code": "8035", "name": "東京エレクトロン", "short": "東京エレク", "sector": "半導体・電機"},
+    {"code": "6920", "name": "レーザーテック", "short": "レーザーテック", "sector": "半導体・電機"},
+    {"code": "6857", "name": "アドバンテスト", "short": "アドバンテスト", "sector": "半導体・電機"},
+    {"code": "6146", "name": "ディスコ", "short": "ディスコ", "sector": "半導体・電機"},
+    {"code": "6758", "name": "ソニーグループ", "short": "ソニーG", "sector": "半導体・電機"},
+    {"code": "6501", "name": "日立製作所", "short": "日立", "sector": "半導体・電機"},
+    {"code": "6861", "name": "キーエンス", "short": "キーエンス", "sector": "半導体・電機"},
+    {"code": "6723", "name": "ルネサスエレクトロニクス", "short": "ルネサス", "sector": "半導体・電機"},
+    {"code": "6981", "name": "村田製作所", "short": "村田製作", "sector": "半導体・電機"},
+    {"code": "6762", "name": "TDK", "short": "TDK", "sector": "半導体・電機"},
+    {"code": "6702", "name": "富士通", "short": "富士通", "sector": "半導体・電機"},
+    {"code": "6701", "name": "NEC", "short": "NEC", "sector": "半導体・電機"},
+    {"code": "6503", "name": "三菱電機", "short": "三菱電機", "sector": "半導体・電機"},
+    {"code": "6752", "name": "パナソニックHD", "short": "パナHD", "sector": "半導体・電機"},
+    {"code": "6594", "name": "ニデック", "short": "ニデック", "sector": "半導体・電機"},
+    {"code": "7751", "name": "キヤノン", "short": "キヤノン", "sector": "半導体・電機"},
+    {"code": "7203", "name": "トヨタ自動車", "short": "トヨタ", "sector": "自動車・機械"},
+    {"code": "7267", "name": "本田技研工業", "short": "ホンダ", "sector": "自動車・機械"},
+    {"code": "7201", "name": "日産自動車", "short": "日産自", "sector": "自動車・機械"},
+    {"code": "7269", "name": "スズキ", "short": "スズキ", "sector": "自動車・機械"},
+    {"code": "7270", "name": "SUBARU", "short": "SUBARU", "sector": "自動車・機械"},
+    {"code": "6902", "name": "デンソー", "short": "デンソー", "sector": "自動車・機械"},
+    {"code": "7011", "name": "三菱重工業", "short": "三菱重工", "sector": "自動車・機械"},
+    {"code": "7012", "name": "川崎重工業", "short": "川崎重工", "sector": "自動車・機械"},
+    {"code": "7013", "name": "IHI", "short": "IHI", "sector": "自動車・機械"},
+    {"code": "6301", "name": "小松製作所", "short": "コマツ", "sector": "自動車・機械"},
+    {"code": "6367", "name": "ダイキン工業", "short": "ダイキン", "sector": "自動車・機械"},
+    {"code": "6954", "name": "ファナック", "short": "ファナック", "sector": "自動車・機械"},
+    {"code": "6273", "name": "SMC", "short": "SMC", "sector": "自動車・機械"},
+    {"code": "5108", "name": "ブリヂストン", "short": "ブリヂストン", "sector": "自動車・機械"},
+    {"code": "8306", "name": "三菱UFJフィナンシャルG", "short": "三菱UFJ", "sector": "銀行・金融"},
+    {"code": "8316", "name": "三井住友フィナンシャルG", "short": "三井住友", "sector": "銀行・金融"},
+    {"code": "8411", "name": "みずほフィナンシャルG", "short": "みずほFG", "sector": "銀行・金融"},
+    {"code": "8766", "name": "東京海上HD", "short": "東京海上", "sector": "銀行・金融"},
+    {"code": "8725", "name": "MS&ADインシュアランス", "short": "MS&AD", "sector": "銀行・金融"},
+    {"code": "8750", "name": "第一生命HD", "short": "第一生命", "sector": "銀行・金融"},
+    {"code": "8604", "name": "野村HD", "short": "野村HD", "sector": "銀行・金融"},
+    {"code": "8591", "name": "オリックス", "short": "オリックス", "sector": "銀行・金融"},
+    {"code": "7182", "name": "ゆうちょ銀行", "short": "ゆうちょ銀", "sector": "銀行・金融"},
+    {"code": "8308", "name": "りそなHD", "short": "りそなHD", "sector": "銀行・金融"},
+    {"code": "9984", "name": "ソフトバンクグループ", "short": "ソフトバンクG", "sector": "IT・通信・ゲーム"},
+    {"code": "9432", "name": "日本電信電話", "short": "NTT", "sector": "IT・通信・ゲーム"},
+    {"code": "9433", "name": "KDDI", "short": "KDDI", "sector": "IT・通信・ゲーム"},
+    {"code": "9434", "name": "ソフトバンク", "short": "ソフトバンク", "sector": "IT・通信・ゲーム"},
+    {"code": "7974", "name": "任天堂", "short": "任天堂", "sector": "IT・通信・ゲーム"},
+    {"code": "6098", "name": "リクルートHD", "short": "リクルート", "sector": "IT・通信・ゲーム"},
+    {"code": "4755", "name": "楽天グループ", "short": "楽天G", "sector": "IT・通信・ゲーム"},
+    {"code": "4661", "name": "オリエンタルランド", "short": "OLC", "sector": "IT・通信・ゲーム"},
+    {"code": "7832", "name": "バンダイナムコHD", "short": "バンナム", "sector": "IT・通信・ゲーム"},
+    {"code": "9697", "name": "カプコン", "short": "カプコン", "sector": "IT・通信・ゲーム"},
+    {"code": "9766", "name": "コナミグループ", "short": "コナミG", "sector": "IT・通信・ゲーム"},
+    {"code": "4385", "name": "メルカリ", "short": "メルカリ", "sector": "IT・通信・ゲーム"},
+    {"code": "4689", "name": "LINEヤフー", "short": "LINEヤフー", "sector": "IT・通信・ゲーム"},
+    {"code": "8058", "name": "三菱商事", "short": "三菱商事", "sector": "商社・素材"},
+    {"code": "8031", "name": "三井物産", "short": "三井物産", "sector": "商社・素材"},
+    {"code": "8001", "name": "伊藤忠商事", "short": "伊藤忠", "sector": "商社・素材"},
+    {"code": "8002", "name": "丸紅", "short": "丸紅", "sector": "商社・素材"},
+    {"code": "8053", "name": "住友商事", "short": "住友商事", "sector": "商社・素材"},
+    {"code": "4063", "name": "信越化学工業", "short": "信越化学", "sector": "商社・素材"},
+    {"code": "5401", "name": "日本製鉄", "short": "日本製鉄", "sector": "商社・素材"},
+    {"code": "1605", "name": "INPEX", "short": "INPEX", "sector": "商社・素材"},
+    {"code": "5020", "name": "ENEOS HD", "short": "ENEOS", "sector": "商社・素材"},
+    {"code": "5803", "name": "フジクラ", "short": "フジクラ", "sector": "商社・素材"},
+    {"code": "5802", "name": "住友電気工業", "short": "住友電工", "sector": "商社・素材"},
+    {"code": "3407", "name": "旭化成", "short": "旭化成", "sector": "商社・素材"},
+    {"code": "9983", "name": "ファーストリテイリング", "short": "ファストリ", "sector": "医薬・小売・運輸"},
+    {"code": "3382", "name": "セブン＆アイHD", "short": "セブン＆アイ", "sector": "医薬・小売・運輸"},
+    {"code": "8267", "name": "イオン", "short": "イオン", "sector": "医薬・小売・運輸"},
+    {"code": "9843", "name": "ニトリHD", "short": "ニトリHD", "sector": "医薬・小売・運輸"},
+    {"code": "4519", "name": "中外製薬", "short": "中外製薬", "sector": "医薬・小売・運輸"},
+    {"code": "4568", "name": "第一三共", "short": "第一三共", "sector": "医薬・小売・運輸"},
+    {"code": "4502", "name": "武田薬品工業", "short": "武田薬品", "sector": "医薬・小売・運輸"},
+    {"code": "4503", "name": "アステラス製薬", "short": "アステラス", "sector": "医薬・小売・運輸"},
+    {"code": "2914", "name": "JT", "short": "JT", "sector": "医薬・小売・運輸"},
+    {"code": "2502", "name": "アサヒグループHD", "short": "アサヒ", "sector": "医薬・小売・運輸"},
+    {"code": "9101", "name": "日本郵船", "short": "日本郵船", "sector": "医薬・小売・運輸"},
+    {"code": "9104", "name": "商船三井", "short": "商船三井", "sector": "医薬・小売・運輸"},
+    {"code": "9020", "name": "JR東日本", "short": "JR東日本", "sector": "医薬・小売・運輸"},
+    {"code": "9202", "name": "ANA HD", "short": "ANA", "sector": "医薬・小売・運輸"},
+    {"code": "8801", "name": "三井不動産", "short": "三井不動", "sector": "医薬・小売・運輸"},
+]
 
 
 def is_finite_number(val) -> bool:
@@ -22,230 +95,84 @@ def is_finite_number(val) -> bool:
         return False
 
 
-def configure_yf_cache() -> None:
-    cache_dir = os.path.join(tempfile.gettempdir(), "yf_prime_test_cache")
-    os.makedirs(cache_dir, exist_ok=True)
-    try:
-        yf.set_tz_cache_location(cache_dir)
-    except Exception:
-        pass
-
-
-def resolve_excel_path() -> str | None:
-    if EXCEL_FILE:
-        return EXCEL_FILE if os.path.exists(EXCEL_FILE) else None
-
-    xlsx_files = sorted(glob.glob("*.xlsx"))
-    if xlsx_files:
-        return xlsx_files[0]
-
-    xmlx_files = sorted(glob.glob("*.xmlx"))
-    if xmlx_files:
-        return xmlx_files[0]
-
-    return None
-
-
-def find_col(columns, candidates: list[str], fallback_idx: int | None = None) -> str | None:
-    normalized = {str(c).strip().replace(" ", ""): c for c in columns}
-    for cand in candidates:
-        nc = cand.strip().replace(" ", "")
-        if nc in normalized:
-            return normalized[nc]
-    for c in columns:
-        sc = str(c).strip()
-        for cand in candidates:
-            if cand in sc:
-                return c
-    if fallback_idx is not None and 0 <= fallback_idx < len(columns):
-        return columns[fallback_idx]
-    return None
-
-
-def load_prime_stocks_from_excel(excel_path: str) -> list[dict]:
-    df = pd.read_excel(excel_path, engine="openpyxl")
-
-    code_col = find_col(df.columns, ["コード", "銘柄コード", "code", "ticker"], fallback_idx=1)
-    name_col = find_col(df.columns, ["銘柄名", "名称", "name"], fallback_idx=2)
-    market_col = find_col(df.columns, ["市場・商品区分", "市場区分", "市場", "商品区分", "market"], fallback_idx=None)
-    sector_col = find_col(df.columns, ["33業種区分", "業種区分", "業種", "sector"], fallback_idx=None)
-
-    if code_col is None:
-        return []
-
-    target_df = df
-    if market_col is not None:
-        prime_mask = df[market_col].astype(str).str.contains("プライム", case=False, na=False)
-        target_df = df[prime_mask]
-
-    stocks = []
-    for _, row in target_df.iterrows():
-        raw_code_val = row[code_col]
-        if pd.isna(raw_code_val):
-            continue
-
-        raw_code = str(raw_code_val).strip()
-        if raw_code.endswith(".0"):
-            raw_code = raw_code[:-2]
-
-        if not raw_code or raw_code.lower() == "nan" or len(raw_code) > 6 or not raw_code.isalnum():
-            continue
-
-        name_val = row[name_col] if (name_col is not None and pd.notna(row[name_col])) else raw_code
-        name = str(name_val).strip() or raw_code
-
-        if sector_col is not None and pd.notna(row[sector_col]):
-            sector = str(row[sector_col]).strip()
-        elif market_col is not None and pd.notna(row[market_col]):
-            sector = str(row[market_col]).strip()
-        else:
-            sector = "その他"
-
-        stocks.append({
-            "code": raw_code,
-            "name": name,
-            "short": name[:6],
-            "sector": sector,
-        })
-
-    deduped = {}
-    for s in stocks:
-        deduped[s["code"]] = s
-    return list(deduped.values())[:MAX_STOCKS]
-
-
-def download_chunk(tickers: list[str], retries: int = 2):
-    for attempt in range(retries + 1):
-        try:
-            df = yf.download(
-                tickers,
-                period="5d",
-                interval="1d",
-                group_by="ticker",
-                progress=False,
-                threads=False,
-            )
-            if df is not None and not df.empty:
-                return df
-        except Exception as e:
-            print(f"[WARN] download failed (attempt {attempt + 1}/{retries + 1}): {e}")
-        time.sleep(1.5)
-    return None
-
-
-def extract_record(stock: dict, df) -> dict | None:
-    ticker = f"{stock['code']}.T"
-    try:
-        if getattr(df.columns, "nlevels", 1) > 1:
-            if ticker not in df.columns.get_level_values(0):
-                return None
-            stock_df = df[ticker]
-        else:
-            stock_df = df
-
-        if stock_df is None or stock_df.empty or "Close" not in stock_df.columns:
-            return None
-
-        closes = [float(x) for x in stock_df["Close"].tolist() if is_finite_number(x)]
-        if len(closes) >= 2:
-            prev_close = closes[-2]
-            last_close = closes[-1]
-            price = round(last_close, 1)
-            chg = round(((last_close - prev_close) / prev_close) * 100, 2) if prev_close > 0 else 0.0
-        elif len(closes) == 1:
-            price = round(closes[-1], 1)
-            chg = 0.0
-        else:
-            return None
-
-        if not (is_finite_number(price) and is_finite_number(chg)):
-            return None
-
-        return {
-            "code": stock["code"],
-            "name": stock["name"],
-            "short": stock["short"],
-            "sector": stock["sector"],
-            "price": price,
-            "chg": chg,
-        }
-    except Exception:
-        return None
-
-
 def main():
     start_ts = time.time()
-    configure_yf_cache()
+    tickers = [f"{s['code']}.T" for s in STOCKS]
 
-    excel_path = resolve_excel_path()
-    if not excel_path:
-        print("[ERROR] .xlsx / .xmlx file not found in repository root.")
-        return
-
-    print(f"[TEST] Loading up to {MAX_STOCKS} Prime stocks from Excel: {excel_path}")
-    stocks = load_prime_stocks_from_excel(excel_path)
-    print(f"[TEST] Target Prime stocks: {len(stocks)} (max {MAX_STOCKS})")
-
-    if not stocks:
-        print("[ERROR] 0 Prime stocks extracted. Please check column names.")
-        return
+    df = yf.download(
+        tickers,
+        period="5d",
+        interval="1d",
+        group_by="ticker",
+        progress=False,
+        threads=True,
+    )
 
     results = []
-    retry_stocks = []
     skipped = []
 
-    for i in range(0, len(stocks), CHUNK_SIZE):
-        chunk = stocks[i : i + CHUNK_SIZE]
-        tickers = [f"{s['code']}.T" for s in chunk]
-        df = download_chunk(tickers)
-        if df is None:
-            retry_stocks.extend(chunk)
-            continue
-
-        for s in chunk:
-            rec = extract_record(s, df)
-            if rec is not None:
-                results.append(rec)
+    for s in STOCKS:
+        code = s["code"]
+        ticker = f"{code}.T"
+        try:
+            if getattr(df.columns, "nlevels", 1) > 1:
+                if ticker not in df.columns.get_level_values(0):
+                    skipped.append((ticker, "ticker column missing"))
+                    continue
+                stock_df = df[ticker]
             else:
-                retry_stocks.append(s)
-        time.sleep(0.5)
+                stock_df = df
 
-    for s in retry_stocks:
-        df_single = download_chunk([f"{s['code']}.T"], retries=2)
-        rec = extract_record(s, df_single) if df_single is not None else None
-        if rec is not None:
-            results.append(rec)
-        else:
-            skipped.append(f"{s['code']}.T")
-        time.sleep(0.3)
+            if stock_df is None or stock_df.empty or "Close" not in stock_df.columns:
+                skipped.append((ticker, "Close column missing"))
+                continue
+
+            closes = [float(x) for x in stock_df["Close"].tolist() if is_finite_number(x)]
+            if len(closes) >= 2:
+                prev_close = closes[-2]
+                last_close = closes[-1]
+                price = round(last_close, 1)
+                chg = round(((last_close - prev_close) / prev_close) * 100, 2) if prev_close > 0 else 0.0
+            elif len(closes) == 1:
+                price = round(closes[-1], 1)
+                chg = 0.0
+            else:
+                skipped.append((ticker, "no finite Close values"))
+                continue
+
+            if not (is_finite_number(price) and is_finite_number(chg)):
+                skipped.append((ticker, "non-finite price/chg"))
+                continue
+
+            results.append({
+                "code": code,
+                "name": s["name"],
+                "short": s["short"],
+                "sector": s["sector"],
+                "price": price,
+                "chg": chg,
+            })
+        except Exception as e:
+            skipped.append((ticker, str(e)))
 
     jst = timezone(timedelta(hours=9))
-    now_jst = datetime.now(jst)
-    data_date = now_jst.strftime("%Y-%m-%d")
-    updated_at = now_jst.strftime("%Y-%m-%d %H:%M JST")
+    updated_at = datetime.now(jst).strftime("%Y-%m-%d %H:%M JST")
     elapsed = round(time.time() - start_ts, 1)
 
     payload = {
-        "version": DATA_VERSION,
-        "data_date": data_date,
         "updated_at": updated_at,
-        "mode": "prime_100_test",
-        "source_file": excel_path,
-        "max_stocks": MAX_STOCKS,
-        "target_count": len(stocks),
         "count": len(results),
         "skipped_count": len(skipped),
         "elapsed_sec": elapsed,
         "stocks": results,
     }
 
-    out_path = "test_jp_prime.json"
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open("test_jp_prime.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
 
-    print(f"Saved {out_path} [v{DATA_VERSION} / {updated_at}]: {len(results)}/{len(stocks)} stocks in {elapsed}s")
-    if skipped:
-        print("Skipped:", skipped)
+    print(f"Saved test_jp_prime.json: {len(results)}/{len(STOCKS)} stocks in {elapsed}s at {updated_at}")
+    for t_code, reason in skipped:
+        print("  SKIP:", t_code, "->", reason)
 
 
 if __name__ == "__main__":
