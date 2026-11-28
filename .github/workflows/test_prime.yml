@@ -23,7 +23,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install yfinance pandas
+        run: pip install yfinance pandas openpyxl
 
       - name: Run prime fetch test
         run: python test_fetch_prime.py
