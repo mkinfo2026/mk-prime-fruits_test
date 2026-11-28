@@ -2,239 +2,580 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>【テスト】東証プライム（最大100銘柄）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>フルーツ経済（プライム専用テスト・最大100銘柄）</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
+    :root {
+      --bg-top: #ffe4e6;
+      --bg-mid: #f8fafc;
+      --bg-bot: #dbeafe;
+      --panel-bg: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --up: #e11d48;
+      --down: #2563eb;
+      --accent: #16a34a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: #f4f7f5;
-      color: #1f2937;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      color: var(--text);
+      user-select: none;
     }
-    header {
-      background: #14532d;
-      color: #ffffff;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .badge {
-      background: #22c55e;
-      color: #052e16;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .meta-bar {
-      max-width: 1120px;
-      margin: 14px auto 0;
-      padding: 10px 16px;
-      background: #ffffff;
-      border-radius: 10px;
-      border: 1px solid #e5e7eb;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 14px;
-    }
-    .meta-info span {
-      margin-right: 14px;
-    }
-    .ver-tag {
-      background: #dcfce7;
-      color: #166534;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-    button {
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { background: #15803d; }
-    .container {
-      max-width: 1120px;
-      margin: 14px auto 32px;
-      padding: 0 16px;
-    }
-    .status-msg {
-      padding: 12px 16px;
-      border-radius: 8px;
-      background: #fef9c3;
-      color: #713f12;
-      font-size: 14px;
-      margin-bottom: 14px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 10px;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 10px 12px;
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      gap: 4px;
     }
-    .card-top {
+    header {
+      z-index: 20;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .meta-inline {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button.btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn:hover { background: #f1f5f9; }
+    button.btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    button.btn.primary:hover { background: #15803d; }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+    canvas#scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 15;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      text-align: right;
+    }
+    .hud-sub {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 84vh;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
-      color: #6b7280;
+      gap: 8px;
     }
-    .fruit { font-size: 18px; }
-    .name {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .price-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-top: 2px;
-    }
-    .price {
+    .modal-head h2 {
+      margin: 0;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
     }
-    .chg-up { color: #dc2626; font-size: 13px; font-weight: 700; }
-    .chg-down { color: #2563eb; font-size: 13px; font-weight: 700; }
-    .chg-flat { color: #4b5563; font-size: 13px; font-weight: 700; }
+    .modal-body {
+      padding: 12px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+    }
+    .stock-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 6px;
+    }
+    .stock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .stock-item.selected {
+      border-color: var(--accent);
+      background: #f0fdf4;
+    }
+    .chg-pos { color: var(--up); font-weight: 700; }
+    .chg-neg { color: var(--down); font-weight: 700; }
+    .chg-zero { color: var(--muted); font-weight: 700; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>テスト表示：東証プライム専用（最大100銘柄）</h1>
-    <div class="badge">TEST MODE / PRIME ONLY</div>
-  </header>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>フルーツ経済</h1>
+        <span class="pill">プライム専用テスト（最大100銘柄）</span>
+        <div class="meta-inline">
+          <span id="uiVersion">バージョン: v-</span>
+          <span id="uiUpdatedAt">更新日: 読み込み中...</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="openPickerBtn">銘柄選択（最大100）</button>
+        <button class="btn" id="shakeBtn">ゆらす</button>
+        <button class="btn primary" id="refreshBtn">再取得</button>
+      </div>
+    </header>
 
-  <div class="meta-bar">
-    <div class="meta-info">
-      <span id="versionBadge" class="ver-tag">バージョン: -</span>
-      <strong id="updatedAt">更新日・時刻: 読み込み中...</strong>
-      <span id="countInfo">表示件数: - / 最大100銘柄</span>
-      <span id="sourceInfo">ソース: ./test_jp_prime.json</span>
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="hud-top-right">
+        <div id="hudCount">表示: 0 / 0 銘柄（上限100）</div>
+        <div class="hud-sub" id="hudMeta">v- | 更新日: -</div>
+      </div>
     </div>
-    <button type="button" id="reloadBtn">再読み込み</button>
   </div>
 
-  <div class="container">
-    <div id="statusMsg" class="status-msg" style="display:none;"></div>
-    <div id="stockGrid" class="grid"></div>
+  <div class="modal-backdrop" id="pickerModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>東証プライム銘柄選択（最大100銘柄）</h2>
+        <button class="btn" id="closePickerBtn">閉じる</button>
+      </div>
+      <div class="modal-body">
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="コードまたは銘柄名で検索..." />
+          <button class="btn" id="selectTop100Btn">先頭100件を選択</button>
+          <button class="btn" id="clearSelectBtn">クリア</button>
+        </div>
+        <div class="stock-list" id="stockList"></div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const MAX_STOCKS = 100;
-    const FRUITS = ["🍎", "🍊", "🍋", "🍇", "🍓", "🍑", "🍍", "🥝", "🍒", "🥭"];
+    const MAX_DISPLAY = 100;
+    const FRUIT_EMOJIS = ["🍒", "🍓", "🍇", "🍊", "🍋", "🍏", "🍎", "🍐", "🍑", "🍍", "🥝", "🍉"];
+    const STORAGE_KEY = "mk_prime_test_selected_v1";
 
-    function pickFruit(code) {
-      let sum = 0;
-      for (let i = 0; i < String(code).length; i++) {
-        sum += String(code).charCodeAt(i);
+    let metaInfo = {
+      version: "-",
+      updated_at: "-",
+      data_date: "-"
+    };
+    let allPrimeStocks = [];
+    let selectedCodes = new Set();
+    let fruits = [];
+    let nikkeiSeries = [];
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    function formatChgClass(chg) {
+      if (chg > 0) return "chg-pos";
+      if (chg < 0) return "chg-neg";
+      return "chg-zero";
+    }
+
+    function formatChgText(chg) {
+      const n = Number(chg);
+      if (!Number.isFinite(n)) return "0.00%";
+      return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
+    }
+
+    function getArenaRect() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const padLeft = Math.max(58, Math.min(84, w * 0.1));
+      const padRight = 18;
+      const padTop = 18;
+      const padBot = 24;
+      return {
+        x: padLeft,
+        y: padTop,
+        w: Math.max(160, w - padLeft - padRight),
+        h: Math.max(180, h - padTop - padBot)
+      };
+    }
+
+    function chgToY(chg, arena) {
+      const clamped = Math.max(-15, Math.min(15, Number(chg) || 0));
+      const ratio = (15 - clamped) / 30;
+      return arena.y + ratio * arena.h;
+    }
+
+    function buildFruitsFromSelection() {
+      const activeList = allPrimeStocks.filter(s => selectedCodes.has(s.code)).slice(0, MAX_DISPLAY);
+      const arena = getArenaRect();
+      fruits = activeList.map((s, idx) => {
+        const chg = Number(s.chg) || 0;
+        const absChg = Math.abs(chg);
+        const radius = Math.max(16, Math.min(34, 17 + absChg * 2.2));
+        const emoji = FRUIT_EMOJIS[idx % FRUIT_EMOJIS.length];
+        const targetY = chgToY(chg, arena);
+        const x = arena.x + radius + ((idx * 53) % Math.max(40, Math.floor(arena.w - radius * 2)));
+        return {
+          code: s.code,
+          name: s.name,
+          short: s.short || s.name.slice(0, 6),
+          price: Number(s.price) || 0,
+          chg,
+          emoji,
+          r: radius,
+          x,
+          y: targetY,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: 0,
+          wobblePhase: Math.random() * Math.PI * 2
+        };
+      });
+
+      const verStr = `v${String(metaInfo.version || "-").replace(/^v/i, "")}`;
+      const dateStr = metaInfo.updated_at || metaInfo.data_date || "-";
+      document.getElementById("uiVersion").textContent = `バージョン: ${verStr}`;
+      document.getElementById("uiUpdatedAt").textContent = `更新日: ${dateStr}`;
+      document.getElementById("hudCount").textContent = `表示: ${fruits.length} / ${allPrimeStocks.length} 銘柄（上限${MAX_DISPLAY}）`;
+      document.getElementById("hudMeta").textContent = `${verStr} | 更新: ${dateStr}`;
+    }
+
+    function buildNikkeiMockSeries(stocks) {
+      const avgChg = stocks.length
+        ? stocks.reduce((acc, s) => acc + (Number(s.chg) || 0), 0) / stocks.length
+        : 0;
+      const pts = [];
+      let cur = 0;
+      for (let i = 0; i <= 24; i++) {
+        const progress = i / 24;
+        const wave = Math.sin(i * 0.7) * 0.25;
+        cur = avgChg * progress + wave * Math.min(1, Math.abs(avgChg) * 0.35 + 0.15);
+        pts.push(cur);
       }
-      return FRUITS[sum % FRUITS.length];
+      nikkeiSeries = pts;
     }
 
-    function formatChg(chg) {
-      const num = Number(chg);
-      if (!Number.isFinite(num)) return { text: "0.00%", cls: "chg-flat" };
-      if (num > 0) return { text: `+${num.toFixed(2)}%`, cls: "chg-up" };
-      if (num < 0) return { text: `${num.toFixed(2)}%`, cls: "chg-down" };
-      return { text: "0.00%", cls: "chg-flat" };
+    function resizeCanvas() {
+      const parent = canvas.parentElement;
+      canvas.width = parent.clientWidth;
+      canvas.height = parent.clientHeight;
+      buildFruitsFromSelection();
     }
 
-    async function loadTestPrime() {
-      const statusEl = document.getElementById("statusMsg");
-      const gridEl = document.getElementById("stockGrid");
-      const versionEl = document.getElementById("versionBadge");
-      const updatedEl = document.getElementById("updatedAt");
-      const countEl = document.getElementById("countInfo");
+    function drawBackgroundAndScale() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const arena = getArenaRect();
 
-      statusEl.style.display = "none";
-      gridEl.innerHTML = "";
+      ctx.clearRect(0, 0, w, h);
 
+      // 背景の日経平均ライン（薄い補助線）
+      if (nikkeiSeries.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        nikkeiSeries.forEach((val, i) => {
+          const px = arena.x + (i / (nikkeiSeries.length - 1)) * arena.w;
+          const py = chgToY(val, arena);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = "rgba(30, 41, 59, 0.16)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 箱（アリーナ枠）
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(arena.x, arena.y, arena.w, arena.h, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 5%刻みの目盛り（箱の外側・左）
+      const ticks = [15, 10, 5, 0, -5, -10, -15];
+      ctx.save();
+      ctx.font = "600 11px sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      ticks.forEach(t => {
+        const ty = chgToY(t, arena);
+        ctx.strokeStyle = t === 0 ? "rgba(15, 23, 42, 0.35)" : "rgba(15, 23, 42, 0.1)";
+        ctx.setLineDash(t === 0 ? [] : [4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(arena.x, ty);
+        ctx.lineTo(arena.x + arena.w, ty);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = t > 0 ? "#be123c" : t < 0 ? "#1d4ed8" : "#334155";
+        const label = t > 0 ? `+${t}%` : `${t}%`;
+        ctx.fillText(label, arena.x - 8, ty);
+      });
+      ctx.restore();
+
+      // 上下エリア表示
+      ctx.save();
+      ctx.font = "700 10px sans-serif";
+      ctx.fillStyle = "rgba(190, 18, 60, 0.65)";
+      ctx.fillText("▲ 値上がり", 50, Math.max(10, arena.y - 6));
+      ctx.fillStyle = "rgba(29, 78, 216, 0.65)";
+      ctx.fillText("▼ 値下がり", 50, Math.min(h - 8, arena.y + arena.h + 12));
+      ctx.restore();
+    }
+
+    function stepPhysics() {
+      const arena = getArenaRect();
+      for (const f of fruits) {
+        const targetY = chgToY(f.chg, arena);
+        const pullY = (targetY - f.y) * 0.035;
+        const shakeAmp = Math.min(1.6, Math.abs(f.chg) * 0.14);
+        f.wobblePhase += 0.08 + Math.min(0.18, Math.abs(f.chg) * 0.02);
+        const jitterX = Math.cos(f.wobblePhase) * shakeAmp * 0.06;
+
+        f.vx = (f.vx + jitterX) * 0.94;
+        f.vy = (f.vy + pullY) * 0.88;
+        f.x += f.vx;
+        f.y += f.vy;
+
+        if (f.x - f.r < arena.x) {
+          f.x = arena.x + f.r;
+          f.vx = Math.abs(f.vx) * 0.6;
+        }
+        if (f.x + f.r > arena.x + arena.w) {
+          f.x = arena.x + arena.w - f.r;
+          f.vx = -Math.abs(f.vx) * 0.6;
+        }
+        if (f.y - f.r < arena.y) {
+          f.y = arena.y + f.r;
+          f.vy = Math.abs(f.vy) * 0.5;
+        }
+        if (f.y + f.r > arena.y + arena.h) {
+          f.y = arena.y + arena.h - f.r;
+          f.vy = -Math.abs(f.vy) * 0.5;
+        }
+      }
+
+      // 軽い反発
+      for (let i = 0; i < fruits.length; i++) {
+        for (let j = i + 1; j < fruits.length; j++) {
+          const a = fruits[i];
+          const b = fruits[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.001;
+          const minDist = (a.r + b.r) * 0.85;
+          if (dist < minDist) {
+            const overlap = (minDist - dist) * 0.35;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+          }
+        }
+      }
+    }
+
+    function drawFruits() {
+      for (const f of fruits) {
+        const wobbleScale = 1 + Math.sin(f.wobblePhase * 1.5) * Math.min(0.08, Math.abs(f.chg) * 0.01);
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(wobbleScale, 2 - wobbleScale);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = f.chg > 0 ? "rgba(255, 228, 230, 0.88)" : f.chg < 0 ? "rgba(219, 234, 254, 0.88)" : "rgba(255, 255, 255, 0.88)";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = f.chg > 0 ? "#e11d48" : f.chg < 0 ? "#2563eb" : "#64748b";
+        ctx.stroke();
+
+        ctx.font = `${Math.round(f.r * 1.05)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(f.emoji, 0, -2);
+
+        ctx.font = "700 9px sans-serif";
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(f.short, 0, f.r * 0.62);
+
+        ctx.restore();
+      }
+    }
+
+    function loop() {
+      stepPhysics();
+      drawBackgroundAndScale();
+      drawFruits();
+      requestAnimationFrame(loop);
+    }
+
+    function renderStockPicker() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("stockList");
+      listEl.innerHTML = "";
+
+      const filtered = allPrimeStocks.filter(s =>
+        String(s.code).toLowerCase().includes(q) ||
+        String(s.name).toLowerCase().includes(q)
+      );
+
+      for (const s of filtered) {
+        const isSel = selectedCodes.has(s.code);
+        const div = document.createElement("div");
+        div.className = `stock-item ${isSel ? "selected" : ""}`;
+        div.innerHTML = `
+          <span><strong>${s.code}</strong> ${s.short || s.name.slice(0, 6)}</span>
+          <span class="${formatChgClass(s.chg)}">${formatChgText(s.chg)}</span>
+        `;
+        div.addEventListener("click", () => {
+          if (selectedCodes.has(s.code)) {
+            selectedCodes.delete(s.code);
+          } else {
+            if (selectedCodes.size >= MAX_DISPLAY) {
+              alert(`表示上限は${MAX_DISPLAY}銘柄までです。`);
+              return;
+            }
+            selectedCodes.add(s.code);
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...selectedCodes]));
+          buildFruitsFromSelection();
+          renderStockPicker();
+        });
+        listEl.appendChild(div);
+      }
+    }
+
+    async function loadPrimeTestData() {
       try {
         const res = await fetch(`./test_jp_prime.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) {
-          throw new Error(`JSONの読み込みに失敗しました (HTTP ${res.status})`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const rawList = Array.isArray(data.stocks) ? data.stocks : [];
-        const limitedList = rawList.slice(0, MAX_STOCKS);
 
-        const verText = data.version ? `v${String(data.version).replace(/^v/i, "")}` : "未設定";
-        const dateText = data.updated_at || data.data_date || "不明";
+        metaInfo = {
+          version: data.version || "1.0.0",
+          updated_at: data.updated_at || data.data_date || "-",
+          data_date: data.data_date || "-"
+        };
 
-        versionEl.textContent = `バージョン: ${verText}`;
-        updatedEl.textContent = `更新日・時刻: ${dateText}`;
-        countEl.textContent = `表示件数: ${limitedList.length} / 最大${MAX_STOCKS}銘柄（JSON総数: ${rawList.length}）`;
+        allPrimeStocks = Array.isArray(data.stocks) ? data.stocks : [];
+        buildNikkeiMockSeries(allPrimeStocks);
 
-        if (limitedList.length === 0) {
-          statusEl.textContent = "プライム銘柄データが空です。GitHub Actions で test_fetch_prime.py を実行してください。";
-          statusEl.style.display = "block";
-          return;
-        }
-
-        const frag = document.createDocumentFragment();
-        for (const item of limitedList) {
-          const card = document.createElement("div");
-          card.className = "card";
-
-          const chgInfo = formatChg(item.chg);
-          const priceNum = Number(item.price);
-          const priceText = Number.isFinite(priceNum) ? `${priceNum.toLocaleString()}円` : "-";
-
-          card.innerHTML = `
-            <div class="card-top">
-              <span>${item.code || ""}</span>
-              <span class="fruit">${pickFruit(item.code || "")}</span>
-            </div>
-            <div class="name" title="${item.name || ""}">${item.short || item.name || item.code}</div>
-            <div class="price-row">
-              <span class="price">${priceText}</span>
-              <span class="${chgInfo.cls}">${chgInfo.text}</span>
-            </div>
-          `;
-          frag.appendChild(card);
-        }
-        gridEl.appendChild(frag);
-      } catch (err) {
-        versionEl.textContent = "バージョン: -";
-        updatedEl.textContent = "更新日・時刻: 取得エラー";
-        countEl.textContent = "表示件数: 0 / 最大100銘柄";
-        statusEl.textContent = `エラー: ${err.message}（./test_jp_prime.json が存在するか確認してください）`;
-        statusEl.style.display = "block";
-      }
-    }
-
-    document.getElementById("reloadBtn").addEventListener("click", loadTestPrime);
-    loadTestPrime();
-  </script>
-</body>
-</html>
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (Array.isArray(saved) && saved.length > 0) {
+          const validSet = new Set(allPrimeStocks.map(s => s.code));
+          selectedCodes = new Set(saved.filter(c => validSet.has(c)).slice(0, MAX_DISPLAY));
+        } else {
+          selectedCodes = new Set(allPrimeStocks.slice(0, MAX_DISPLAY).map
