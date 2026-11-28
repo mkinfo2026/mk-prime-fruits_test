@@ -1,4 +1,4 @@
-name: Test Fetch Prime
+name: Test Fetch Prime All
 
 on:
   workflow_dispatch:
@@ -7,8 +7,9 @@ permissions:
   contents: write
 
 jobs:
-  test-prime:
+  test-prime-all:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,15 +20,15 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install yfinance pandas numpy
+        run: pip install yfinance pandas numpy openpyxl xlrd requests
 
-      - name: Run prime fetch test
-        run: python test_fetch_prime.py
+      - name: Run prime all fetch test
+        run: python test_fetch_prime_all.py
 
       - name: Commit test result JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add test_jp_prime.json
-          git diff --staged --quiet || git commit -m "test: update test_jp_prime.json"
+          git add test_jp_prime_all.json
+          git diff --staged --quiet || git commit -m "test: update test_jp_prime_all.json"
           git push
