@@ -1,7 +1,9 @@
 {
-  "updated_at": "2026-11-28 23:09 JST",
-  "market": "jp_prime_test",
+  "updated_at": "2026-11-29 00:03 JST",
+  "mode": "after_close_test",
   "count": 80,
+  "skipped_count": 0,
+  "elapsed_sec": 14.5,
   "stocks": [
     {
       "code": "8035",
