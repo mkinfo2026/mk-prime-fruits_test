@@ -1,14 +1,16 @@
 import io
 import json
 import math
+import os
+import tempfile
 import time
 from datetime import datetime, timezone, timedelta
 import pandas as pd
 import requests
 import yfinance as yf
 
-JPX_XLS_URL = "https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xlsx"
-CHUNK_SIZE = 50  # 一度にダウンロードする銘柄数（大きすぎる一括取得を避けるための分割単位）
+JPX_XLSX_URL = "https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xlsx"
+CHUNK_SIZE = 40  # 一括取得の負荷を避けるための分割数
 
 
 def is_finite_number(val) -> bool:
@@ -18,19 +20,22 @@ def is_finite_number(val) -> bool:
         return False
 
 
+def configure_yf_cache() -> None:
+    cache_dir = os.path.join(tempfile.gettempdir(), "yf_prime_test_cache")
+    os.makedirs(cache_dir, exist_ok=True)
+    try:
+        yf.set_tz_cache_location(cache_dir)
+    except Exception:
+        pass
+
+
 def fetch_jpx_prime_stocks() -> list[dict]:
-    resp = requests.get(JPX_XLS_URL, timeout=30)
+    resp = requests.get(JPX_XLSX_URL, timeout=30)
     resp.raise_for_status()
 
-    # .xls / .xlsx 両対応で読み込み
     bio = io.BytesIO(resp.content)
-    try:
-        df = pd.read_excel(bio)
-    except Exception:
-        bio.seek(0)
-        df = pd.read_excel(bio, engine="openpyxl")
+    df = pd.read_excel(bio, engine="openpyxl")
 
-    # 列名の揺れに対応（コード、銘柄名、市場・商品区分、33業種区分）
     code_col = "コード" if "コード" in df.columns else df.columns[1]
     name_col = "銘柄名" if "銘柄名" in df.columns else df.columns[2]
     mkt_col = "市場・商品区分" if "市場・商品区分" in df.columns else None
@@ -44,7 +49,6 @@ def fetch_jpx_prime_stocks() -> list[dict]:
     stocks = []
     for _, row in prime_df.iterrows():
         raw_code = str(row[code_col]).strip()
-        # 4桁英数字コード（または5桁等で末尾0等）の整形
         if raw_code.endswith(".0"):
             raw_code = raw_code[:-2]
         if not raw_code or raw_code.lower() == "nan":
@@ -60,14 +64,13 @@ def fetch_jpx_prime_stocks() -> list[dict]:
             "sector": sector,
         })
 
-    # 重複コードを除去
     deduped = {}
     for s in stocks:
         deduped[s["code"]] = s
     return list(deduped.values())
 
 
-def download_chunk_with_retry(tickers: list[str], retries: int = 2) -> pd.DataFrame | None:
+def download_with_retry(tickers: list[str], retries: int = 3, threads: bool = False) -> pd.DataFrame | None:
     for attempt in range(retries + 1):
         try:
             df = yf.download(
@@ -76,20 +79,62 @@ def download_chunk_with_retry(tickers: list[str], retries: int = 2) -> pd.DataFr
                 interval="1d",
                 group_by="ticker",
                 progress=False,
-                threads=True,
+                threads=threads,
             )
             if df is not None and not df.empty:
                 return df
         except Exception as e:
-            print(f"  [WARN] chunk download error (attempt {attempt + 1}): {e}")
-        if attempt < retries:
-            time.sleep(2)
+            print(f"  [WARN] download error (attempt {attempt + 1}/{retries + 1}): {e}")
+        time.sleep(1.5 * (attempt + 1))
     return None
+
+
+def extract_stock_record(stock: dict, df: pd.DataFrame) -> tuple[dict | None, str | None]:
+    code = stock["code"]
+    ticker = f"{code}.T"
+    try:
+        if getattr(df.columns, "nlevels", 1) > 1:
+            if ticker not in df.columns.get_level_values(0):
+                return None, "ticker column missing"
+            stock_df = df[ticker]
+        else:
+            stock_df = df
+
+        if stock_df is None or stock_df.empty or "Close" not in stock_df.columns:
+            return None, "Close column missing"
+
+        closes = [float(x) for x in stock_df["Close"].tolist() if is_finite_number(x)]
+        if len(closes) >= 2:
+            prev_close = closes[-2]
+            last_close = closes[-1]
+            price = round(last_close, 1)
+            chg = round(((last_close - prev_close) / prev_close) * 100, 2) if prev_close > 0 else 0.0
+        elif len(closes) == 1:
+            price = round(closes[-1], 1)
+            chg = 0.0
+        else:
+            return None, "no finite Close values"
+
+        if not (is_finite_number(price) and is_finite_number(chg)):
+            return None, "non-finite price/chg"
+
+        return {
+            "code": code,
+            "name": stock["name"],
+            "short": stock["short"],
+            "sector": stock["sector"],
+            "price": price,
+            "chg": chg,
+        }, None
+    except Exception as e:
+        return None, str(e)
 
 
 def main():
     start_ts = time.time()
-    print("[TEST-ALL] Fetching JPX Prime list...")
+    configure_yf_cache()
+
+    print("[TEST-ALL] Fetching JPX Prime list from data_j.xlsx...")
     prime_stocks = fetch_jpx_prime_stocks()
     total_target = len(prime_stocks)
     print(f"[TEST-ALL] Loaded {total_target} JPX Prime stocks.")
@@ -99,67 +144,45 @@ def main():
         return
 
     results = []
+    retry_needed = []
     skipped = []
 
+    total_chunks = math.ceil(total_target / CHUNK_SIZE)
     for idx in range(0, total_target, CHUNK_SIZE):
         chunk = prime_stocks[idx : idx + CHUNK_SIZE]
         tickers = [f"{s['code']}.T" for s in chunk]
         chunk_no = (idx // CHUNK_SIZE) + 1
-        total_chunks = math.ceil(total_target / CHUNK_SIZE)
         print(f"[TEST-ALL] Chunk {chunk_no}/{total_chunks} ({len(tickers)} tickers)...")
 
-        df = download_chunk_with_retry(tickers)
+        df = download_with_retry(tickers, retries=2, threads=False)
         if df is None or df.empty:
-            for s in chunk:
-                skipped.append((f"{s['code']}.T", "chunk download empty"))
+            retry_needed.extend(chunk)
+            time.sleep(1.0)
             continue
 
         for s in chunk:
-            code = s["code"]
-            ticker = f"{code}.T"
-            try:
-                if getattr(df.columns, "nlevels", 1) > 1:
-                    if ticker not in df.columns.get_level_values(0):
-                        skipped.append((ticker, "ticker column missing"))
-                        continue
-                    stock_df = df[ticker]
-                else:
-                    stock_df = df
+            rec, reason = extract_stock_record(s, df)
+            if rec is not None:
+                results.append(rec)
+            else:
+                retry_needed.append(s)
 
-                if "Close" not in stock_df.columns:
-                    skipped.append((ticker, "Close column missing"))
-                    continue
+        time.sleep(0.8)
 
-                closes = [float(x) for x in stock_df["Close"].tolist() if is_finite_number(x)]
-                if len(closes) >= 2:
-                    prev_close = closes[-2]
-                    last_close = closes[-1]
-                    price = round(last_close, 1)
-                    chg = round(((last_close - prev_close) / prev_close) * 100, 2) if prev_close > 0 else 0.0
-                elif len(closes) == 1:
-                    price = round(closes[-1], 1)
-                    chg = 0.0
-                else:
-                    skipped.append((ticker, "no finite Close values"))
-                    continue
-
-                if not (is_finite_number(price) and is_finite_number(chg)):
-                    skipped.append((ticker, "non-finite price/chg"))
-                    continue
-
-                results.append({
-                    "code": code,
-                    "name": s["name"],
-                    "short": s["short"],
-                    "sector": s["sector"],
-                    "price": price,
-                    "chg": chg,
-                })
-            except Exception as e:
-                skipped.append((ticker, str(e)))
-
-        # 連続リクエストによる負荷軽減のための短い待機
-        time.sleep(0.5)
+    if retry_needed:
+        print(f"[TEST-ALL] Retrying {len(retry_needed)} remaining tickers individually...")
+        for s in retry_needed:
+            ticker = f"{s['code']}.T"
+            df_single = download_with_retry([ticker], retries=3, threads=False)
+            if df_single is None or df_single.empty:
+                skipped.append((ticker, "single download empty"))
+                continue
+            rec, reason = extract_stock_record(s, df_single)
+            if rec is not None:
+                results.append(rec)
+            else:
+                skipped.append((ticker, reason or "unknown error"))
+            time.sleep(0.4)
 
     jst = timezone(timedelta(hours=9))
     updated_at = datetime.now(jst).strftime("%Y-%m-%d %H:%M JST")
