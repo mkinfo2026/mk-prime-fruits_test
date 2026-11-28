@@ -1,0 +1,33 @@
+name: Test Fetch Prime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-prime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install yfinance pandas numpy
+
+      - name: Run prime fetch test
+        run: python test_fetch_prime.py
+
+      - name: Commit test result JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add test_jp_prime.json
+          git diff --staged --quiet || git commit -m "test: update test_jp_prime.json"
+          git push
